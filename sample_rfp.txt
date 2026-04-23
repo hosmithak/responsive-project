@@ -1,0 +1,12 @@
+This is a sample RFP document.
+It contains some general text and then some requirements.
+
+1. What is your data retention policy?
+2. Do you comply with GDPR?
+3. Describe your security certifications.
+a) Explain your disaster recovery process.
+This line is not a question.
+Please provide a list of your data centers.
+Are you ISO 27001 certified?
+
+Thank you for your response.

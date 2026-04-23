@@ -1,0 +1,108 @@
+[
+  {
+    "_id": "69aea95794102c43bd602ec1",
+    "filename": "undefined.jpeg",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1773054260390-undefined.jpeg",
+    "uploadedAt": "2026-03-09T11:04:55.178Z",
+    "__v": 0
+  },
+  {
+    "_id": "69aeae8f94102c43bd602f17",
+    "filename": "Text+Image+Table.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1773055609093-Text+Image+Table.pdf",
+    "uploadedAt": "2026-03-09T11:27:11.473Z",
+    "__v": 0
+  },
+  {
+    "_id": "69b277f69141c84943664bcd",
+    "filename": "Text+Image+Table.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1773303769832-Text+Image+Table.pdf",
+    "uploadedAt": "2026-03-12T08:23:18.704Z",
+    "__v": 0
+  },
+  {
+    "_id": "69bf364d18ab36c9f17189b2",
+    "filename": "sample policy1 pdf.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774138933637-sample policy1 pdf.pdf",
+    "uploadedAt": "2026-03-22T00:22:37.897Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c0c2518c137a7229cf8a6a",
+    "filename": "SM (1) 1.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774240297691-SM (1) 1.pdf",
+    "uploadedAt": "2026-03-23T04:32:17.004Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3e237337c4f7c876d033f",
+    "filename": "undefined.jpeg",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774445107074-undefined.jpeg",
+    "uploadedAt": "2026-03-25T13:25:11.967Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3e78c4fbbf02d5970a2ac",
+    "filename": "undefined.jpeg",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774446472046-undefined.jpeg",
+    "category": "Policies",
+    "uploadedAt": "2026-03-25T13:47:56.490Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3e8f593a8f669520ef4df",
+    "filename": "Text+Image+Table.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774446811441-Text+Image+Table.pdf",
+    "category": "Policies",
+    "uploadedAt": "2026-03-25T13:53:57.086Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3e9ab1fe20e24b4548a20",
+    "filename": "undefined.jpeg",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774447015883-undefined.jpeg",
+    "category": "Policies",
+    "uploadedAt": "2026-03-25T13:56:59.954Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3eb031fe20e24b4548a3d",
+    "filename": "undefined.jpeg",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774447357075-undefined.jpeg",
+    "category": "Policies",
+    "uploadedAt": "2026-03-25T14:02:43.927Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3eb6c1fe20e24b4548a41",
+    "filename": "undefined.jpeg",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774447467985-undefined.jpeg",
+    "category": "Compliance",
+    "uploadedAt": "2026-03-25T14:04:28.584Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3ebef1fe20e24b4548a94",
+    "filename": "Text+Image+Table.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774447574617-Text+Image+Table.pdf",
+    "category": "Compliance",
+    "uploadedAt": "2026-03-25T14:06:39.349Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3ec4a1fe20e24b4548ab1",
+    "filename": "mongodb_learnathon.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774447683719-mongodb_learnathon.pdf",
+    "category": "Compliance",
+    "uploadedAt": "2026-03-25T14:08:10.186Z",
+    "__v": 0
+  },
+  {
+    "_id": "69c3f2cb1fe20e24b4548b15",
+    "filename": "Text+Image+Table.pdf",
+    "filepath": "/home/hosmitha.kummari/Documents/hosmitha/hr-knowlede-copilot--main/uploads/1774449332078-Text+Image+Table.pdf",
+    "category": "Training",
+    "uploadedAt": "2026-03-25T14:35:55.115Z",
+    "__v": 0
+  }
+]

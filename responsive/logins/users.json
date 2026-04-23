@@ -1,0 +1,148 @@
+[
+  {
+    "email": "hosmitha@gmail.com",
+    "role": "USER"
+  },
+  {
+    "email": "test123@gmail.com",
+    "role": "USER"
+  },
+  {
+    "email": "test1234@gmail.com",
+    "role": "USER"
+  },
+  {
+    "email": "thr@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "hr@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "test@test.com",
+    "role": "HR"
+  },
+  {
+    "email": "hr1234@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "user@gmail.com",
+    "role": "USER"
+  },
+  {
+    "email": "hr12@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "hr0987@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "user0987@gmail.com",
+    "role": "USER"
+  },
+  {
+    "email": "hr1@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "user1@gmail.com",
+    "role": "USER"
+  },
+  {
+    "email": "h@gmail.com",
+    "role": "HR"
+  },
+  {
+    "email": "test@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T09:02:08.573Z"
+  },
+  {
+    "email": "admin@example.com",
+    "role": "ADMIN",
+    "createdAt": "2026-04-22T09:56:37.777Z"
+  },
+  {
+    "email": "testuser@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T11:22:12.447Z"
+  },
+  {
+    "email": "tester@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T11:38:17.622Z"
+  },
+  {
+    "email": "test_real@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T17:52:31.817Z"
+  },
+  {
+    "email": "test_valid@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T17:53:53.561Z"
+  },
+  {
+    "email": "test1776880674948@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T17:57:55.243Z"
+  },
+  {
+    "email": "test_final@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T17:58:09.753Z"
+  },
+  {
+    "email": "final_user@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T17:59:04.997Z"
+  },
+  {
+    "email": "new_user_1776880781348@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T17:59:41.708Z"
+  },
+  {
+    "email": "user_1776880813110@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T18:00:13.448Z"
+  },
+  {
+    "email": "admin_test@example.com",
+    "role": "ADMIN",
+    "createdAt": "2026-04-22T18:00:34.341Z"
+  },
+  {
+    "email": "real_test_account@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T18:01:34.590Z"
+  },
+  {
+    "email": "new_fresh_user@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T18:02:52.586Z"
+  },
+  {
+    "email": "test0.5391432881745581@test.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T18:04:25.315Z"
+  },
+  {
+    "email": "simple0.925342854380068@test.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T18:05:47.056Z"
+  },
+  {
+    "email": "last_hope@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T18:07:35.134Z"
+  },
+  {
+    "email": "test@gmail.com",
+    "role": "USER",
+    "createdAt": "2026-04-22T19:40:24.956Z"
+  }
+]
