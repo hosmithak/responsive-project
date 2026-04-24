@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import NavMenu from '../components/NavMenu';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -15,6 +16,7 @@ const Dashboard = () => {
         winRate: '—',
         avgResponseTime: '—'
     });
+    const [isNavOpen, setIsNavOpen] = useState(false);
 
     useEffect(() => {
         const fetchStats = async () => {
@@ -40,23 +42,25 @@ const Dashboard = () => {
     const handleFeatureClick = (e, feature) => {
         if (feature === 'Analytics') {
             e.preventDefault();
-            alert(`${feature} module is coming soon! Focus on Projects, Content Library, Semantic Search, and RFP Automation for now.`);
+            alert(`${feature} module is coming soon! Focus on Projects, Content Library, and AI Chatbot for now.`);
         }
     };
 
     return (
         <div className="dashboard-wrapper">
+            <NavMenu isOpen={isNavOpen} onClose={() => setIsNavOpen(false)} />
             <aside className="sidebar">
-                <div className="sidebar-logo">
+                <div className="sidebar-logo" onClick={() => setIsNavOpen(!isNavOpen)}>
+                    <span className="launcher-icon">⠿</span>
                     <span>⚡</span> Responsive
                 </div>
                 <nav className="sidebar-nav">
                     <a href="/dashboard" className="nav-item active">🏠 Dashboard</a>
-                    <a href="/my-work" className="nav-item">📁 My Work</a>
-                    <a href="/content" className="nav-item">📚 Content Library</a>
-                    <a href="/search" className="nav-item">🔍 Semantic Search</a>
-                    <a href="/rfp" className="nav-item">📄 RFP Automation</a>
-                    <a href="/analytics" className="nav-item" onClick={(e) => handleFeatureClick(e, 'Analytics')}>📊 Analytics</a>
+                    <a href="/my-work" className="nav-item">🏠 My Work</a>
+                    <a href="/projects" className="nav-item">📂 Projects</a>
+                    <a href="/content" className="nav-item">📘 Content Library</a>
+                    <a href="/rfp" className="nav-item">⚡ RFP Automation</a>
+                    <a href="/reports" className="nav-item">📊 Reports</a>
                 </nav>
                 <div className="sidebar-footer">
                     <div className="user-info">
@@ -113,7 +117,7 @@ const Dashboard = () => {
                     <p>You have <strong>{stats.qaPairs}</strong> entries in your library ready to tackle your next RFP.</p>
                     <div className="dashboard-actions">
                         <button className="btn-primary" onClick={() => navigate('/content')}>📚 Manage Library</button>
-                        <button className="btn-secondary" onClick={() => navigate('/rfp')}>📄 Start RFP Automation</button>
+                        <button className="btn-secondary" onClick={() => navigate('/chat')}>🤖 Ask AI Assistant</button>
                     </div>
                 </div>
             </main>

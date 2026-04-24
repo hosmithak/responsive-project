@@ -9,12 +9,39 @@ export const getProjects = async () => {
     return data;
 };
 
-/**
- * POST /api/projects
- * Create a new project
- */
 export const createProject = async (projectData) => {
     const { data } = await API.post('/projects', projectData);
+    return data;
+};
+
+/**
+ * POST /api/projects/upload
+ * Create project and automatically extract/answer questions from file
+ */
+export const createAutomatedProject = async (formData) => {
+    const { data } = await API.post('/projects/upload', formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    });
+    return data;
+};
+
+/**
+ * PUT /api/projects/:id
+ * Update project details
+ */
+export const updateProject = async (id, projectData) => {
+    const { data } = await API.put(`/projects/${id}`, projectData);
+    return data;
+};
+
+/**
+ * PUT /api/projects/questions/:questionId
+ * Update a project question and optionally sync to Content Library
+ */
+export const updateProjectQuestion = async (questionId, updateData) => {
+    const { data } = await API.put(`/projects/questions/${questionId}`, updateData);
     return data;
 };
 

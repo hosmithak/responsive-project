@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { getWorkProjects, deleteProject } from '../services/workApi';
-import { createProject } from '../services/projectApi';
+import { getWorkProjects } from '../services/workApi';
+import NavMenu from '../components/NavMenu';
 import './MyWork.css';
 
 const MyWork = () => {
@@ -10,21 +10,15 @@ const MyWork = () => {
     const navigate = useNavigate();
 
     const [projects, setProjects] = useState([]);
-    const [filteredProjects, setFilteredProjects] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [statusFilter, setStatusFilter] = useState('ALL');
-    const [sortConfig, setSortConfig] = useState({ key: 'createdAt', direction: 'desc' });
-    const [showModal, setShowModal] = useState(false);
-    const [newProject, setNewProject] = useState({ name: '', description: '' });
+    const [expandedProjectId, setExpandedProjectId] = useState(null);
+    const [activeTab, setActiveTab] = useState('project'); // 'project' or 'calendar'
+    const [viewDate, setViewDate] = useState(new Date());
+    const [isNavOpen, setIsNavOpen] = useState(false);
 
     useEffect(() => {
         fetchProjects();
     }, []);
-
-    useEffect(() => {
-        handleFilterAndSort();
-    }, [projects, searchTerm, statusFilter, sortConfig]);
 
     const fetchProjects = async () => {
         try {
@@ -38,210 +32,238 @@ const MyWork = () => {
         }
     };
 
-    const handleFilterAndSort = () => {
-        let result = [...projects];
+    const handleToggleExpand = (id) => {
+        setExpandedProjectId(expandedProjectId === id ? null : id);
+    };
 
-        // Search
-        if (searchTerm) {
-            result = result.filter(p =>
-                p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (p.description && p.description.toLowerCase().includes(searchTerm.toLowerCase()))
-            );
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
+
+    const userName = user?.email?.split('@')[0]?.toUpperCase() || 'USER';
+
+    // Calendar Logic
+    const getCalendarDays = () => {
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const days = [];
+        // Previous month days
+        const prevMonthLastDay = new Date(year, month, 0).getDate();
+        for (let i = firstDay - 1; i >= 0; i--) {
+            days.push({ day: prevMonthLastDay - i, currentMonth: false, date: new Date(year, month - 1, prevMonthLastDay - i) });
         }
-
-        // Filter
-        if (statusFilter !== 'ALL') {
-            result = result.filter(p => p.status === statusFilter);
+        // Current month days
+        for (let i = 1; i <= daysInMonth; i++) {
+            days.push({ day: i, currentMonth: true, date: new Date(year, month, i) });
         }
+        // Next month days
+        const totalCells = 42; // 6 rows * 7 days
+        const nextMonthDays = totalCells - days.length;
+        for (let i = 1; i <= nextMonthDays; i++) {
+            days.push({ day: i, currentMonth: false, date: new Date(year, month + 1, i) });
+        }
+        return days;
+    };
 
-        // Sort
-        result.sort((a, b) => {
-            let aVal = a[sortConfig.key];
-            let bVal = b[sortConfig.key];
+    const changeMonth = (offset) => {
+        setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + offset, 1));
+    };
 
-            if (sortConfig.key === 'createdAt') {
-                aVal = new Date(aVal);
-                bVal = new Date(bVal);
-            }
+    const isToday = (date) => {
+        const today = new Date();
+        return date.getDate() === today.getDate() &&
+            date.getMonth() === today.getMonth() &&
+            date.getFullYear() === today.getFullYear();
+    };
 
-            if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
-            if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
-            return 0;
+    const getProjectsForDate = (date) => {
+        return projects.filter(p => {
+            const pDate = new Date(p.createdAt); // Using createdAt as placeholder for due date
+            return pDate.getDate() === date.getDate() &&
+                pDate.getMonth() === date.getMonth() &&
+                pDate.getFullYear() === date.getFullYear();
         });
-
-        setFilteredProjects(result);
     };
-
-    const handleSort = (key) => {
-        setSortConfig(prev => ({
-            key,
-            direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
-        }));
-    };
-
-    const handleDelete = async (e, id) => {
-        e.stopPropagation();
-        if (window.confirm('Are you sure you want to delete this project and all its questions?')) {
-            try {
-                await deleteProject(id);
-                fetchProjects();
-            } catch (err) {
-                alert('Failed to delete project');
-            }
-        }
-    };
-
-    const handleCreate = async (e) => {
-        e.preventDefault();
-        try {
-            await createProject(newProject);
-            setShowModal(false);
-            setNewProject({ name: '', description: '' });
-            fetchProjects();
-        } catch (err) {
-            alert('Failed to create project');
-        }
-    };
-
-    const handleLogout = () => { logout(); navigate('/login'); };
-
-    const NAV_ITEMS = [
-        { href: '/dashboard', label: '🏠 Dashboard' },
-        { href: '/my-work', label: '📁 My Work', active: true },
-        { href: '/content', label: '📚 Content Library' },
-        { href: '/search', label: '🔍 Semantic Search' },
-        { href: '/rfp', label: '📄 RFP Automation' },
-    ];
 
     return (
-        <main className="mywork-main">
-            <header className="mywork-header">
-                <div>
-                    <div className="breadcrumb">
-                        <button className="btn-ghost" onClick={() => navigate('/dashboard')}>🏠 Dashboard</button>
-                        <span className="separator">/</span>
-                        <span className="current">My Work</span>
+        <div className="mywork-app-container">
+            <NavMenu isOpen={isNavOpen} onClose={() => setIsNavOpen(false)} />
+
+            {/* Top Navigation Bar */}
+            <header className="app-top-bar">
+                <div className="top-left">
+                    <div className="app-launcher" onClick={() => setIsNavOpen(!isNavOpen)}>⠿</div>
+                    <div className="responsive-logo">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#76bc21" />
+                            <path d="M2 17L12 22L22 17" stroke="#76bc21" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            <path d="M2 12L12 17L22 12" stroke="#76bc21" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
                     </div>
-                    <h1>My Work</h1>
-                    <p>Central workspace to manage all your RFP projects and tasks</p>
+                    <div className="greeting">Hi {userName}!</div>
                 </div>
-                <div className="header-actions">
-                    <button className="logout-btn-minimal" onClick={handleLogout}>Sign Out</button>
-                    <button className="btn-primary" onClick={() => setShowModal(true)}>
-                        + New Project
-                    </button>
+
+                <div className="top-center">
+                    <nav className="view-tabs">
+                        <button
+                            className={`view-tab ${activeTab === 'project' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('project')}
+                        >
+                            Project View
+                        </button>
+                        <button
+                            className={`view-tab ${activeTab === 'calendar' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('calendar')}
+                        >
+                            Calendar View
+                        </button>
+                    </nav>
+                </div>
+
+                <div className="top-right">
+                    <button className="icon-action" title="Search">🔍</button>
+                    <button className="icon-action" title="Calendar">📅</button>
+                    <button className="icon-action btn-ask">Ask</button>
+                    <button className="icon-action" title="Notifications">🔔</button>
+                    <button className="icon-action" title="Help">❓</button>
+                    <div className="user-initials-avatar">{userName[0]}</div>
                 </div>
             </header>
 
-            <div className="controls-bar">
-                <div className="search-box">
-                    <span className="search-icon">🔍</span>
-                    <input
-                        type="text"
-                        placeholder="Search projects..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <div className="filters">
-                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                        <option value="ALL">All Statuses</option>
-                        <option value="ACTIVE">Active</option>
-                        <option value="COMPLETED">Completed</option>
-                    </select>
-                </div>
-            </div>
+            <div className="mywork-layout-content">
+                {/* Main Content Area */}
+                <main className="projects-section">
+                    {activeTab === 'project' ? (
+                        <>
+                            {/* Filter Bar */}
+                            <div className="filter-shelf">
+                                <div className="filter-group">
+                                    <select className="filter-select"><option>All</option></select>
+                                    <select className="filter-select"><option>Task Type</option></select>
+                                    <select className="filter-select"><option>Projects</option></select>
+                                    <select className="filter-select"><option>Project Type</option></select>
+                                    <select className="filter-select"><option>Content Type</option></select>
+                                </div>
+                                <div className="filter-toggles">
+                                    <label className="toggle-switch">
+                                        <input type="checkbox" />
+                                        <span className="slider"></span>
+                                        <span className="toggle-label">Overdue Only</span>
+                                    </label>
+                                </div>
+                            </div>
 
-            {loading ? (
-                <div className="loading-state">Loading your workspace...</div>
-            ) : (
-                <div className="table-container">
-                    <table className="work-table">
-                        <thead>
-                            <tr>
-                                <th onClick={() => handleSort('name')}>Project Name {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}</th>
-                                <th onClick={() => handleSort('status')}>Status</th>
-                                <th>Progress</th>
-                                <th>Stats</th>
-                                <th onClick={() => handleSort('createdAt')}>Created Date</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredProjects.length > 0 ? (
-                                filteredProjects.map(p => (
-                                    <tr key={p._id} onClick={() => navigate(`/my-work/${p._id}`)} className="clickable-row">
-                                        <td>
-                                            <div className="project-name-cell">
-                                                <strong>{p.name}</strong>
-                                                <span className="project-desc-hint">{p.description}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className={`status-badge status-${p.status.toLowerCase()}`}>
-                                                {p.status}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div className="progress-cell">
-                                                <div className="progress-bar-mini">
-                                                    <div className="progress-fill" style={{ width: `${p.completionPercentage}%` }}></div>
+                            <div className="projects-listing">
+                                <div className="listing-header">
+                                    <span className="chevron-icon">▼</span> Projects
+                                </div>
+
+                                {loading ? (
+                                    <div className="loading-projects">Loading workspace...</div>
+                                ) : (
+                                    <div className="project-items">
+                                        {projects.map((p) => (
+                                            <div key={p._id} className={`project-item-bar ${expandedProjectId === p._id ? 'expanded' : ''}`}>
+                                                <div className="project-bar-header" onClick={() => handleToggleExpand(p._id)}>
+                                                    <div className="project-name-group">
+                                                        <span className="project-title">{p.name}</span>
+                                                    </div>
+                                                    <div className="project-status-group">
+                                                        {p.completionPercentage < 100 && (
+                                                            <span className="overdue-tag">
+                                                                <span className="error-icon">!</span> Overdue Items
+                                                            </span>
+                                                        )}
+                                                        <span className={`expand-arrow ${expandedProjectId === p._id ? 'up' : 'down'}`}>▼</span>
+                                                    </div>
                                                 </div>
-                                                <span className="pct-text">{p.completionPercentage}%</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className="stats-text">{p.completedQuestions}/{p.totalQuestions} Qs</span>
-                                        </td>
-                                        <td>{new Date(p.createdAt).toLocaleDateString()}</td>
-                                        <td>
-                                            <button className="btn-delete-icon" onClick={(e) => handleDelete(e, p._id)}>🗑️</button>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan="6" className="empty-table">No projects found matching your criteria.</td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            )}
 
-            {showModal && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h2>Create New Project</h2>
-                        <form onSubmit={handleCreate}>
-                            <div className="form-group">
-                                <label>Project Name</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={newProject.name}
-                                    onChange={e => setNewProject({ ...newProject, name: e.target.value })}
-                                    className="form-control"
-                                />
+                                                {expandedProjectId === p._id && (
+                                                    <div className="project-bar-expanded">
+                                                        <div className="task-item" onClick={() => navigate(`/projects/${p._id}`)}>
+                                                            <div className="task-info">
+                                                                <span className="task-bullet"></span>
+                                                                <span className="task-name">RFP Submission Due</span>
+                                                            </div>
+                                                            <div className="task-deadline">
+                                                                <span className="date-badge">📅 {new Date(p.createdAt).toLocaleDateString()}</span>
+                                                                <span className="add-task-btn">+</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ))}
+                                        {projects.length === 0 && (
+                                            <div className="empty-projects-state">
+                                                No active projects in your workspace.
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
-                            <div className="form-group">
-                                <label>Description</label>
-                                <textarea
-                                    rows={3}
-                                    value={newProject.description}
-                                    onChange={e => setNewProject({ ...newProject, description: e.target.value })}
-                                    className="form-control"
-                                />
+                        </>
+                    ) : (
+                        <div className="calendar-container">
+                            <div className="calendar-controls">
+                                <div className="calendar-nav">
+                                    <button className="nav-btn" onClick={() => changeMonth(-1)}>❮</button>
+                                    <button className="nav-btn" onClick={() => changeMonth(1)}>❯</button>
+                                    <button className="today-btn" onClick={() => setViewDate(new Date())}>Today</button>
+                                </div>
+                                <div className="calendar-current-month">
+                                    {viewDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                                </div>
+                                <div className="calendar-view-modes">
+                                    <button className="mode-btn active">Month</button>
+                                    <button className="mode-btn">Week</button>
+                                    <button className="mode-btn">Day</button>
+                                </div>
                             </div>
-                            <div className="modal-actions">
-                                <button type="button" className="btn-ghost" onClick={() => setShowModal(false)}>Cancel</button>
-                                <button type="submit" className="btn-primary">Create Project</button>
+
+                            <div className="calendar-grid">
+                                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+                                    <div key={d} className="calendar-day-label">{d}</div>
+                                ))}
+                                {getCalendarDays().map((d, index) => (
+                                    <div
+                                        key={index}
+                                        className={`calendar-cell ${!d.currentMonth ? 'overflow' : ''} ${isToday(d.date) ? 'today' : ''}`}
+                                    >
+                                        <span className="day-number">{d.day}</span>
+                                        <div className="cell-content">
+                                            {getProjectsForDate(d.date).map(p => (
+                                                <div key={p._id} className="calendar-event-dot" title={p.name}>
+                                                    <span className="dot"></span>
+                                                    <span className="event-label">{p.name}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
-                        </form>
+                        </div>
+                    )}
+                </main>
+
+                {/* Right Side Panel */}
+                <aside className="discussions-panel">
+                    <div className="panel-header">Discussions (0)</div>
+                    <div className="panel-empty-state">
+                        <div className="empty-discussion-icon">🗯️</div>
+                        <h3>No new conversations</h3>
+                        <p>When people mention you, the thread will appear here.</p>
                     </div>
-                </div>
-            )}
-        </main>
+                    <div className="sign-out-container">
+                        <button onClick={handleLogout} className="logout-btn-minimal">Sign Out</button>
+                    </div>
+                </aside>
+            </div>
+        </div>
     );
 };
 

@@ -1,46 +1,55 @@
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
-const util = require('util');
-const execPromise = util.promisify(exec);
+const os = require('os');
+
+const execFileAsync = promisify(execFile);
 
 /**
- * Extracts page images from a PDF file using pdftoppm.
- * Note: Requires poppler-utils to be installed on the system.
+ * Renders each PDF page as a PNG using pdftoppm (from poppler-utils).
+ * 
+ * @param {string} pdfFilePath - Absolute path to the PDF file
+ * @returns {Promise<Array<{buffer: Buffer, pageNum: number}>>}
  */
-async function extractPageImagesFromPDF(pdfPath) {
-    const tempDir = path.join(path.dirname(pdfPath), 'temp_images_' + Date.now());
-    if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir);
+async function extractPageImagesFromPDF(pdfFilePath) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "pdf_pages_"));
+    const outputPrefix = path.join(tmpDir, "page");
+    const imageBuffers = [];
 
     try {
-        // Output images as PNGs: temp_images/page-1.png, page-2.png, etc.
-        const command = `pdftoppm -png "${pdfPath}" "${path.join(tempDir, 'page')}"`;
-        await execPromise(command);
+        // -r 150: 150 DPI is usually enough for OCR
+        await execFileAsync("pdftoppm", [
+            "-png",
+            "-r", "150",
+            pdfFilePath,
+            outputPrefix,
+        ]);
 
-        const files = fs.readdirSync(tempDir)
-            .filter(f => f.endsWith('.png'))
-            .sort((a, b) => {
-                const numA = parseInt(a.match(/\d+/)[0]);
-                const numB = parseInt(b.match(/\d+/)[0]);
-                return numA - numB;
-            });
+        const files = fs
+            .readdirSync(tmpDir)
+            .filter((f) => f.endsWith(".png"))
+            .sort();
 
-        const imageBuffers = files.map(f => ({
-            buffer: fs.readFileSync(path.join(tempDir, f)),
-            pageNum: parseInt(f.match(/\d+/)[0])
-        }));
-
-        return imageBuffers;
-    } catch (error) {
-        console.error('PDF Image Extraction Error:', error);
-        throw error;
-    } finally {
-        // Cleanup temp images
-        if (fs.existsSync(tempDir)) {
-            fs.readdirSync(tempDir).forEach(f => fs.unlinkSync(path.join(tempDir, f)));
-            fs.rmdirSync(tempDir);
+        for (let i = 0; i < files.length; i++) {
+            const filePath = path.join(tmpDir, files[i]);
+            const buffer = fs.readFileSync(filePath);
+            if (buffer.length > 1000) {
+                imageBuffers.push({ buffer, pageNum: i + 1 });
+            }
         }
+    } catch (err) {
+        console.error(" pdftoppm error:", err.message);
+    } finally {
+        try {
+            fs.readdirSync(tmpDir).forEach((f) =>
+                fs.unlinkSync(path.join(tmpDir, f))
+            );
+            fs.rmdirSync(tmpDir);
+        } catch (_) { }
     }
+
+    return imageBuffers;
 }
 
 module.exports = { extractPageImagesFromPDF };

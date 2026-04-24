@@ -5,11 +5,13 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import ContentLibrary from './pages/ContentLibrary';
-import SemanticSearch from './pages/SemanticSearch';
-import RFPAutomation from './pages/RFPAutomation';
+import Chatbot from './pages/Chatbot';
 import Projects from './pages/Projects';
 import MyWork from './pages/MyWork';
-import ProjectDetail from './pages/ProjectDetail';
+import ProjectDashboard from './pages/ProjectDashboard';
+import ProjectSections from './pages/ProjectSections';
+import ProjectAnswering from './pages/ProjectAnswering';
+import RfpAutomation from './pages/RfpAutomation';
 
 function App() {
     return (
@@ -21,77 +23,20 @@ function App() {
                     <Route path="/register" element={<Register />} />
 
                     {/* Protected routes */}
-                    <Route
-                        path="/dashboard"
-                        element={
-                            <ProtectedRoute>
-                                <Dashboard />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/content"
-                        element={
-                            <ProtectedRoute>
-                                <ContentLibrary />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/search"
-                        element={
-                            <ProtectedRoute>
-                                <SemanticSearch />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/rfp"
-                        element={
-                            <ProtectedRoute>
-                                <RFPAutomation />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/my-work"
-                        element={
-                            <ProtectedRoute>
-                                <MyWork />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/my-work/:id"
-                        element={
-                            <ProtectedRoute>
-                                <ProjectDetail />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/projects"
-                        element={
-                            <ProtectedRoute>
-                                <Projects />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/projects/:id"
-                        element={
-                            <ProtectedRoute>
-                                <ProjectDetail />
-                            </ProtectedRoute>
-                        }
-                    />
+                    <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                    <Route path="/content" element={<ProtectedRoute><ContentLibrary /></ProtectedRoute>} />
+                    <Route path="/chat" element={<ProtectedRoute><Chatbot /></ProtectedRoute>} />
+                    <Route path="/my-work" element={<ProtectedRoute><MyWork /></ProtectedRoute>} />
+                    <Route path="/my-work/:id" element={<ProtectedRoute><ProjectDashboard /></ProtectedRoute>} />
+                    <Route path="/projects" element={<ProtectedRoute><Projects /></ProtectedRoute>} />
+                    
+                    {/* High-fidelity project views */}
+                    <Route path="/projects/:id/dashboard" element={<ProtectedRoute><ProjectDashboard /></ProtectedRoute>} />
+                    <Route path="/projects/:id/sections" element={<ProtectedRoute><ProjectSections /></ProtectedRoute>} />
+                    <Route path="/projects/:id/answering" element={<ProtectedRoute><ProjectAnswering /></ProtectedRoute>} />
+                    <Route path="/rfp" element={<ProtectedRoute><RfpAutomation /></ProtectedRoute>} />
+                    
+                    <Route path="/projects/:id" element={<ProtectedRoute><ProjectDashboard /></ProtectedRoute>} />
 
                     {/* Default redirect */}
                     <Route path="/" element={<Navigate to="/dashboard" replace />} />

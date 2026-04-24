@@ -22,7 +22,7 @@ if (!baseUriMatch) {
 }
 
 const sourceDbName = 'hr_knowledge_copilot';
-const targetDbName = 'responsive';
+const targetDbName = 'responsive_project';
 
 async function migrate() {
     const client = new MongoClient(fullUri);

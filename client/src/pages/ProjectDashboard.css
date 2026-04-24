@@ -1,0 +1,238 @@
+.dashboard-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.metric-card {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border: 1px solid #e2e8f0;
+}
+
+.metric-icon {
+    width: 48px;
+    height: 48px;
+    background: #f8fafc;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.25rem;
+    border: 1px solid #e2e8f0;
+}
+
+.metric-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.metric-info .value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.metric-info .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 1.5rem;
+}
+
+.chart-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    position: relative;
+}
+
+.card-header {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.card-header span {
+    cursor: pointer;
+    padding-bottom: 0.5rem;
+}
+
+.card-header span.active {
+    color: #76bc21;
+    border-bottom: 2px solid #76bc21;
+}
+
+.chart-container-ring {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ring-center-text {
+    position: absolute;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.ring-center-text.small {
+    font-size: 1.5rem;
+}
+
+.chart-legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.bottom-row {
+    display: grid;
+    grid-template-columns: 300px 400px 1fr;
+    gap: 1.5rem;
+}
+
+.task-summary-card, .activities-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.task-stats {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.t-stat {
+    flex: 1;
+    padding: 1rem;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid #e2e8f0;
+}
+
+.t-stat.overdue { border-left: 4px solid #ef4444; }
+.t-stat.upcoming { border-left: 4px solid #3b82f6; }
+.t-stat.completed { border-left: 4px solid #10b981; }
+
+.t-stat .val { font-size: 1.5rem; font-weight: 700; }
+.t-stat .lbl { font-size: 0.7rem; font-weight: 600; color: #64748b; }
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.task-item .num { margin-right: 1rem; color: #64748b; }
+.task-item .title { flex: 1; color: #1e293b; }
+.user-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-left: -5px;
+    border: 2px solid white;
+}
+
+.user-badge.ds { background: #fbbf24; color: #78350f; }
+.user-badge.sc { background: #3b82f6; color: white; }
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.activity-item {
+    display: flex;
+    gap: 1rem;
+}
+
+.user-initials {
+    width: 36px;
+    height: 36px;
+    background: #fbbf24;
+    color: #78350f;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.act-text { font-size: 0.85rem; color: #1e293b; margin: 0; }
+.act-desc { font-size: 0.8rem; color: #64748b; margin: 0; }
+.act-time { font-size: 0.75rem; color: #94a3b8; }
+
+.view-all {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: #3b82f6;
+    cursor: pointer;
+}

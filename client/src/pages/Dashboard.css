@@ -28,6 +28,20 @@
     margin-bottom: 2rem;
     padding-left: 0.5rem;
     letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+}
+
+.launcher-icon {
+    font-size: 1.4rem;
+    color: #94a3b8;
+    transition: color 0.2s;
+}
+
+.sidebar-logo:hover .launcher-icon {
+    color: #fff;
 }
 
 .sidebar-nav {
@@ -227,6 +241,7 @@
     opacity: 0.9;
     transform: translateY(-1px);
 }
+
 .dashboard-actions {
     display: flex;
     gap: 1rem;

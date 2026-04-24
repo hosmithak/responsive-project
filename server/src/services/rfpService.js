@@ -1,74 +1,66 @@
-const { generateEmbedding } = require('./embeddingService');
-const { findBestMatch } = require('./matchingService');
-const { refineAnswer } = require('./llmService');
-const Content = require('../models/Content');
+const { extractTextFromPDF } = require('./pdfTextExtractor');
+const { callGroqWithRetry, safeParseJSON, GROQ_TEXT_MODEL } = require('./groqVisionService');
 
 /**
- * Shared helper — process an array of question strings
- * and return semantic match results for every question in parallel.
- * Includes professional LLM refinement for every match.
- * 
- * @param {string[]} questions - Array of question strings to process
- * @returns {Promise<Object[]>} - Array of processed results
+ * Clean a question string by removing numbering and extra whitespace.
  */
-async function processQuestions(questions) {
-    if (!questions || !Array.isArray(questions)) return [];
-
-    // 1. Fetch content once, reuse across all questions
-    const contentList = await Content.find({}, 'question answer category tags embedding').lean();
-
-    // 2. Process all questions in parallel
-    const results = await Promise.all(
-        questions.map(async (q) => {
-            const trimmed = q.trim();
-            if (!trimmed) return null; // skip blank lines
-
-            try {
-                // Step A: Find best match from Content Library
-                const queryEmbedding = await generateEmbedding(trimmed);
-                const { best } = findBestMatch(queryEmbedding, contentList, 1);
-
-                if (!best || best.matchType === 'none') {
-                    return {
-                        question: trimmed,
-                        answer: null,
-                        confidence: 0,
-                        matchType: 'none',
-                        message: 'No relevant answer found',
-                    };
-                }
-
-                // Step B: Refine the answer using the LLM for a professional tone
-                const rawAnswer = best.answer;
-                const refinedAnswer = await refineAnswer(trimmed, rawAnswer);
-
-                return {
-                    question: trimmed,
-                    answer: refinedAnswer, // Refined version is primary
-                    rawAnswer: rawAnswer,      // Original version for review
-                    confidence: best.confidence,
-                    matchType: best.matchType,
-                    category: best.category,
-                    tags: best.tags,
-                    isRefined: true,
-                    ...(best.matchType === 'medium' && { note: 'Partially relevant answer' }),
-                };
-            } catch (err) {
-                console.error(`Error processing question "${trimmed}":`, err.message);
-                return {
-                    question: trimmed,
-                    answer: null,
-                    confidence: 0,
-                    matchType: 'error',
-                    message: 'Processing failed',
-                };
-            }
-        })
-    );
-
-    return results.filter(Boolean); // remove null (blank lines)
+function cleanQuestion(q) {
+    return q
+        .replace(/^(\d+\.|[a-z]\.|[ivx]+\.)\s+/i, '') // Remove numbering (1., a., i.)
+        .replace(/\s{2,}/g, ' ')                      // Extra whitespace
+        .trim();
 }
 
-module.exports = {
-    processQuestions
-};
+/**
+ * Use LLM to extract questions from raw text.
+ */
+async function extractQuestionsFromText(text) {
+    if (!text || text.trim().length < 10) return [];
+
+    try {
+        // We might need to chunk if text is very long, but for now we'll send a large window
+        const window = text.slice(0, 15000); 
+
+        const response = await callGroqWithRetry({
+            model: GROQ_TEXT_MODEL,
+            messages: [
+                {
+                    role: "system",
+                    content: `You are an expert RFP analyzer. Your task is to identify and extract all unique questions from the provided document text. 
+                    
+                    RULES:
+                    1. Return ONLY a valid JSON array of strings: ["Question 1", "Question 2"].
+                    2. Ignore headers, footers, page numbers, and decorative text.
+                    3. Do not include answers or multiple choice options, just the questions themselves.
+                    4. If a question is split across lines, combine it into one.
+                    5. Clean the questions (remove numbering like '1.' or 'a.').
+                    6. Return ONLY the JSON array. No markdown, no preamble.`
+                },
+                {
+                    role: "user",
+                    content: `Extract questions from this RFP text:\n\n${window}`
+                }
+            ],
+            temperature: 0.1
+        });
+
+        if (!response) return [];
+
+        const data = await response.json();
+        const raw = data.choices?.[0]?.message?.content || "[]";
+        const parsed = safeParseJSON(raw);
+
+        if (Array.isArray(parsed)) {
+            // Clean and deduplicate
+            const cleaned = parsed.map(cleanQuestion).filter(q => q.length > 5);
+            return [...new Set(cleaned)];
+        }
+
+        return [];
+    } catch (error) {
+        console.error('Extraction service failed:', error);
+        return [];
+    }
+}
+
+module.exports = { extractQuestionsFromText, cleanQuestion };

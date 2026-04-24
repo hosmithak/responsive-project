@@ -99,14 +99,6 @@ const ProjectDetail = () => {
 
     const handleLogout = () => { logout(); navigate('/login'); };
 
-    const NAV_ITEMS = [
-        { href: '/dashboard', label: '🏠 Dashboard' },
-        { href: '/my-work', label: '📁 My Work', active: true },
-        { href: '/content', label: '📚 Content Library' },
-        { href: '/search', label: '🔍 Semantic Search' },
-        { href: '/rfp', label: '📄 RFP Automation' },
-    ];
-
     if (loading) return <div className="loading">Loading project...</div>;
     if (!project) return <div className="error">Project not found</div>;
 
@@ -184,12 +176,32 @@ const ProjectDetail = () => {
                                                 onChange={e => setEditValue(e.target.value)}
                                                 className="edit-textarea"
                                             />
-                                            <button onClick={() => handleSaveAnswer(q._id)} className="btn-save">Save</button>
-                                            <button onClick={() => setEditingId(null)} className="btn-cancel">Cancel</button>
+                                            <div className="edit-actions-row">
+                                                <button onClick={() => handleSaveAnswer(q._id)} className="btn-save">Save</button>
+                                                <button onClick={() => setEditingId(null)} className="btn-cancel">Cancel</button>
+                                            </div>
                                         </div>
                                     ) : (
                                         <div className="q-answer-preview">
-                                            {q.refinedAnswer || <span className="no-ans">No answer yet</span>}
+                                            <div className="ans-text">
+                                                {q.refinedAnswer || <span className="no-ans">No answer yet</span>}
+                                            </div>
+                                            {q.source && q.source !== 'none' && (
+                                                <div className="ans-metadata">
+                                                    <span className={`source-badge ${q.source}`}>
+                                                        {q.source === 'content_library' ? '📚 From Library' : '📄 From Documents'}
+                                                    </span>
+                                                    {q.references && q.references.length > 0 && (
+                                                        <div className="ans-refs">
+                                                            {q.references.map((ref, idx) => (
+                                                                <span key={idx} className="ref-chip" title={ref}>
+                                                                    {ref}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </td>

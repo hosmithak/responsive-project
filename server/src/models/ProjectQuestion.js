@@ -6,33 +6,39 @@ const projectQuestionSchema = new mongoose.Schema({
         ref: 'Project',
         required: true
     },
+    section: {
+        type: String,
+        default: 'General'
+    },
     question: {
         type: String,
         required: true
     },
     answer: {
-        type: String
+        type: String,
+        default: ''
     },
     refinedAnswer: {
-        type: String
+        type: String,
+        default: ''
     },
+    words: { type: Number, default: 0 },
+    chars: { type: Number, default: 0 },
     assignedTo: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
     },
     status: {
         type: String,
-        enum: ['UNASSIGNED', 'IN_PROGRESS', 'COMPLETED'],
+        enum: ['UNASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'REVIEWED'],
         default: 'UNASSIGNED'
     },
-    confidence: {
-        type: Number,
-        default: 0
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
-    }
+    isFlagged: { type: Boolean, default: false },
+    confidence: { type: Number, default: 0 },
+    source: { type: String, enum: ['content_library', 'document', 'manual', 'none'], default: 'none' },
+    matchType: { type: String, enum: ['strong', 'medium', 'fallback', 'none'], default: 'none' },
+    references: [{ type: String }],
+    createdAt: { type: Date, default: Date.now }
 });
 
 module.exports = mongoose.model('ProjectQuestion', projectQuestionSchema);

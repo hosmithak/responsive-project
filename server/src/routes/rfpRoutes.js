@@ -2,94 +2,87 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs-extra');
+const fs = require('fs');
+const mammoth = require('mammoth');
+const xlsx = require('xlsx');
 const { protect } = require('../middleware/authMiddleware');
-const { processQuestions } = require('../services/rfpService');
-const { extractQuestionsLLM } = require('../services/extractionService');
+const { extractTextFromPDF } = require('../services/pdfTextExtractor');
+const { extractQuestionsFromText, cleanQuestion } = require('../services/rfpService');
 
-// Multer config — memory storage (no disk writes needed for simple TXT/CSV)
-const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB max
-    fileFilter: (_req, file, cb) => {
-        const allowed = ['text/plain', 'text/csv', 'application/csv'];
-        if (allowed.includes(file.mimetype) || file.originalname.match(/\.(txt|csv)$/i)) {
-            cb(null, true);
-        } else {
-            cb(new Error('Only .txt and .csv files are supported in this route. Use /api/upload/questions for PDF/DOCX.'));
-        }
+// Configure Multer for RFP uploads
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const uploadPath = path.join(__dirname, '../../uploads/rfp');
+        if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true });
+        cb(null, uploadPath);
     },
-});
-
-/**
- * POST /api/rfp/process
- * 
- * Handles immediate batch processing of a list of questions (pasted text).
- */
-router.post('/process', protect, async (req, res) => {
-    const { questions } = req.body;
-
-    if (!questions || !Array.isArray(questions) || questions.length === 0) {
-        return res.status(400).json({ message: '`questions` must be a non-empty array of strings' });
-    }
-
-    // Safety cap for immediate processing
-    const limit = 20;
-    const itemsToProcess = questions.slice(0, limit);
-
-    try {
-        const results = await processQuestions(itemsToProcess);
-
-        return res.status(200).json({
-            summary: {
-                total: results.length,
-                strong: results.filter(r => r.matchType === 'strong').length,
-                medium: results.filter(r => r.matchType === 'medium').length,
-                none: results.filter(r => r.matchType === 'none' || r.matchType === 'error').length,
-            },
-            results,
-            limitApplied: questions.length > limit ? limit : null
-        });
-    } catch (error) {
-        console.error('Batch process error:', error);
-        res.status(500).json({ message: 'Processing failed', error: error.message });
+    filename: (req, file, cb) => {
+        cb(null, `${Date.now()}-${file.originalname}`);
     }
 });
 
+const upload = multer({ storage });
+
 /**
- * POST /api/rfp/upload
- * 
- * Handles file upload processing (legacy TXT/CSV flow).
+ * @route   POST /api/rfp/upload
+ * @desc    Upload an RFP document and extract questions
  */
 router.post('/upload', protect, upload.single('file'), async (req, res) => {
-    if (!req.file) {
-        return res.status(400).json({ message: 'No file uploaded.' });
-    }
-
     try {
-        const raw = req.file.buffer.toString('utf-8');
-        const questions = await extractQuestionsLLM(raw);
-
-        if (questions.length === 0) {
-            return res.status(400).json({ message: 'File contains no valid questions' });
+        if (!req.file) {
+            return res.status(400).json({ message: 'No file uploaded' });
         }
 
-        const limit = 20;
-        const results = await processQuestions(questions.slice(0, limit));
+        const filePath = req.file.path;
+        const ext = path.extname(req.file.originalname).toLowerCase();
+        let text = '';
 
-        return res.status(200).json({
-            summary: {
-                total: results.length,
-                strong: results.filter((r) => r.matchType === 'strong').length,
-                medium: results.filter((r) => r.matchType === 'medium').length,
-                none: results.filter((r) => r.matchType === 'none' || r.matchType === 'error').length,
-            },
-            results,
-            limitApplied: questions.length > limit ? limit : null
-        });
+        if (ext === '.pdf') {
+            text = await extractTextFromPDF(filePath);
+        } else if (ext === '.txt' || ext === '.csv') {
+            text = fs.readFileSync(filePath, 'utf8');
+        } else if (ext === '.docx') {
+            const result = await mammoth.extractRawText({ path: filePath });
+            text = result.value;
+        } else if (ext === '.xlsx') {
+            const workbook = xlsx.readFile(filePath);
+            const sheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[sheetName];
+            text = xlsx.utils.sheet_to_txt(sheet);
+        } else {
+            return res.status(400).json({ message: 'Unsupported file type' });
+        }
+
+        const questions = await extractQuestionsFromText(text);
+        
+        res.json({ questions });
     } catch (error) {
-        console.error('RFP upload error:', error);
-        res.status(500).json({ message: 'File processing failed', error: error.message });
+        console.error('RFP Upload/Extraction Error:', error);
+        res.status(500).json({ message: 'Internal server error during extraction' });
+    }
+});
+
+/**
+ * @route   POST /api/rfp/process-pasted
+ * @desc    Process a list of pasted questions
+ */
+router.post('/process-pasted', protect, async (req, res) => {
+    try {
+        const { text } = req.body;
+        if (!text) return res.status(400).json({ message: 'No text provided' });
+
+        // Split by lines, clean each, and filter
+        const rawLines = text.split('\n');
+        const cleaned = rawLines
+            .map(cleanQuestion)
+            .filter(q => q.length > 5);
+
+        // Deduplicate
+        const questions = [...new Set(cleaned)];
+        
+        res.json({ questions });
+    } catch (error) {
+        res.status(500).json({ message: 'Processing failed' });
     }
 });
 

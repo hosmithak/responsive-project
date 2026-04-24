@@ -29,12 +29,15 @@ async function refineAnswer(question, rawAnswer) {
                 {
                     role: 'system',
                     content: `You are an expert RFP response writer.
-Given a question and a base answer, rewrite the answer to be:
-- Clear and professional
-- Slightly detailed but concise
-- Suitable for enterprise RFP responses
-- Do NOT hallucinate new facts
-- Only improve wording and structure`
+Your task is to refine the provided base answer into a professional enterprise-ready response.
+
+STRICT RULES:
+1. Provide ONLY the answer content.
+2. ABSOLUTELY NO introductory phrases (e.g., "Based on the document...", "The answer is...", "Refined Answer:").
+3. ABSOLUTELY NO meta-commentary or conversational filler.
+4. Maintain a formal, concise, and direct tone.
+5. If the answer contains specific metrics or dates, preserve them exactly.
+6. Output raw text only.`
                 },
                 {
                     role: 'user',

@@ -21,9 +21,24 @@ const projectSchema = new mongoose.Schema({
     }],
     status: {
         type: String,
-        enum: ['ACTIVE', 'COMPLETED'],
+        enum: ['ACTIVE', 'COMPLETED', 'ARCHIVED'],
         default: 'ACTIVE'
     },
+    clientName: { type: String, trim: true },
+    dueDate: { type: Date },
+    stage: {
+        type: String,
+        enum: ['Opportunity', 'Review', 'Submitted', 'Completed', 'Draft', 'Won', 'Lost', 'No Result'],
+        default: 'Opportunity'
+    },
+    type: {
+        type: String,
+        enum: ['RFP', 'RFI', 'RFQ', 'Other'],
+        default: 'RFP'
+    },
+    value: { type: Number, default: 0 },
+    sections: { type: Number, default: 1 },
+    rfpFile: { type: String },
     createdAt: {
         type: Date,
         default: Date.now

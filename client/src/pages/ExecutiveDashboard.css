@@ -1,0 +1,259 @@
+.exec-dashboard-wrapper {
+    min-height: 100vh;
+    background-color: #f7f9fb;
+    font-family: 'Inter', sans-serif;
+}
+
+.exec-header {
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    justify-content: space-between;
+}
+
+.exec-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.branding-small {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #4b5563;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.exec-header-center h1 {
+    font-size: 1.1rem;
+    margin: 0;
+    color: #111827;
+}
+
+.exec-header-right {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.header-action-btn {
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header-action-btn.primary {
+    background: #76bc21;
+    color: white;
+    border: none;
+}
+
+.header-action-btn.secondary {
+    background: white;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+}
+
+.header-action-btn.ask-btn {
+    background: #6366f1;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header-icon-btn {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Stats Area */
+.stats-row {
+    background: #fff;
+    padding: 1.25rem 2rem;
+    display: flex;
+    gap: 3rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.stat-unit {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+/* Content */
+.dashboard-content {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.chart-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.chart-header h2 {
+    font-size: 1rem;
+    margin: 0;
+    color: #374151;
+}
+
+.legend-custom {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot.created {
+    background: #007bff;
+}
+
+.dot.completed {
+    background: #ff7a00;
+}
+
+.dashboard-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 1.5rem;
+}
+
+.chart-box-donut {
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+
+.donut-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.donut-total {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.stage-legend {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    font-size: 0.75rem;
+    color: #4b5563;
+}
+
+.legend-row .label {
+    flex: 1;
+    margin-left: 8px;
+}
+
+.legend-row .val {
+    color: #9ca3af;
+}
+
+.part-section .participation-labels {
+    display: flex;
+    justify-content: space-around;
+    padding-top: 8px;
+}
+
+.part-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #111827;
+    background: #fef3c7;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.dashboard-row-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.usage-section h3 {
+    font-size: 0.9rem;
+    color: #4b5563;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.usage-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.usage-dot {
+    width: 8px;
+    height: 8px;
+    background: #76bc21;
+    border-radius: 50%;
+}

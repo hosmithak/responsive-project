@@ -1,0 +1,125 @@
+.sections-view-container {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.sections-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.sections-toolbar h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+}
+
+.toolbar-right {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.btn-tool {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-tool.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.btn-tool.purple {
+    border: 1px solid #a855f7;
+    color: #a855f7;
+    background: white;
+}
+
+.btn-icon-tool {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: #94a3b8;
+    cursor: pointer;
+}
+
+.sections-table-container {
+    overflow-x: auto;
+}
+
+.sections-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sections-table th {
+    background: #f8fafc;
+    padding: 1rem;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.sections-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.col-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.progress-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.progress-cell .text {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.progress-bg {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    width: 100px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 3px;
+}
+
+.status-icon {
+    font-size: 1.1rem;
+}
+
+.col-user {
+    text-align: center;
+}

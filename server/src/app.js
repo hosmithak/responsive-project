@@ -5,14 +5,15 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const authRoutes = require('./routes/authRoutes');
-const contentRoutes = require('./routes/contentRoutes');
 const matchRoutes = require('./routes/matchRoutes');
-const rfpRoutes = require('./routes/rfpRoutes');
 const statsRoutes = require('./routes/statsRoutes');
-const uploadRoutes = require('./routes/uploadRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 const workRoutes = require('./routes/workRoutes');
-const chatRoutes = require('./routes/chatRoutes');
+const libraryRoutes = require('./routes/libraryRoutes');
+const rfpRoutes = require('./routes/rfpRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+
+const path = require('path');
 
 const app = express();
 
@@ -20,17 +21,17 @@ const app = express();
 app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:5174'], credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/content', contentRoutes);
 app.use('/api/match', matchRoutes);
-app.use('/api/rfp', rfpRoutes);
 app.use('/api/stats', statsRoutes);
-app.use('/api/upload', uploadRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/work', workRoutes);
-app.use('/api/chat', chatRoutes);
+app.use('/api/library', libraryRoutes);
+app.use('/api/rfp', rfpRoutes);
+app.use('/api/reports', reportRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

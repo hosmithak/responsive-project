@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const contentSchema = new mongoose.Schema(
+const qaPairSchema = new mongoose.Schema(
     {
         question: {
             type: String,
@@ -30,12 +30,14 @@ const contentSchema = new mongoose.Schema(
             ref: 'User',
             required: true,
         },
+        rating: { type: Number, default: 0, min: 0, max: 5 },
+        usageCount: { type: Number, default: 0 },
     },
     { timestamps: true }
 );
 
 // Index for efficient category and tag filtering
-contentSchema.index({ category: 1 });
-contentSchema.index({ tags: 1 });
+qaPairSchema.index({ category: 1 });
+qaPairSchema.index({ tags: 1 });
 
-module.exports = mongoose.model('Content', contentSchema);
+module.exports = mongoose.model('QAPair', qaPairSchema);
