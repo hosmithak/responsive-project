@@ -1,6 +1,40 @@
 const jwt = require('jsonwebtoken');
+const User = require('../models/User');
 
-const protect = (req, res, next) => {
+// Dev-only auth bypass. Enable by setting AUTH_BYPASS=true in server/.env
+// When enabled, every request is auto-authenticated as a default admin user
+// (created on first use) so you don't have to log in during development.
+const AUTH_BYPASS = String(process.env.AUTH_BYPASS).toLowerCase() === 'true';
+const BYPASS_EMAIL = process.env.AUTH_BYPASS_EMAIL || 'dev@local.test';
+const BYPASS_ROLE = process.env.AUTH_BYPASS_ROLE || 'ADMIN';
+
+let cachedBypassUser = null;
+const getBypassUser = async () => {
+    if (cachedBypassUser) return cachedBypassUser;
+    let user = await User.findOne({ email: BYPASS_EMAIL });
+    if (!user) {
+        user = await User.create({
+            email: BYPASS_EMAIL,
+            password: 'devbypasspassword',
+            role: BYPASS_ROLE,
+        });
+    }
+    cachedBypassUser = user;
+    return user;
+};
+
+const protect = async (req, res, next) => {
+    if (AUTH_BYPASS) {
+        try {
+            const user = await getBypassUser();
+            req.user = { id: user._id.toString(), role: user.role };
+            return next();
+        } catch (e) {
+            console.error('Auth bypass failed:', e);
+            return res.status(500).json({ message: 'Auth bypass error' });
+        }
+    }
+
     const authHeader = req.headers.authorization;
 
     let token = '';

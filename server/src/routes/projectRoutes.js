@@ -8,8 +8,17 @@ const User = require('../models/User');
 const multer = require('multer');
 const path = require('path');
 const { processAutomatedRfp } = require('../services/automatedRfpService');
+const { analyzeWorkbook } = require('../services/sheetClassifierService');
+const { runQualityCheck } = require('../services/qualityCheckService');
+const { getAnswer } = require('../services/answerService');
+const { sleep } = require('../services/groqVisionService');
 const QAPair = require('../models/QAPair');
 const { generateEmbedding } = require('../services/embeddingService');
+
+// How long to wait between sequential AI Draft questions. Groq's free tier
+// allows ~30 requests/minute on the 70b text model — staying under that with
+// a small safety margin avoids the rate-limiter altogether.
+const AI_DRAFT_INTER_QUESTION_DELAY_MS = 1100;
 
 // Multer setup for project RFP files
 const storage = multer.diskStorage({
@@ -110,6 +119,353 @@ router.post('/:id/upload-document', protect, upload.single('file'), async (req, 
     } catch (error) {
         console.error('Document upload failed:', error);
         res.status(500).json({ message: 'Document upload failed', error: error.message });
+    }
+});
+
+/**
+ * POST /api/projects/:id/analyze-document
+ * Run the structural classifier on the previously uploaded document and
+ * return a per-sheet, per-row, per-column role map for the survey grid.
+ *
+ * Body: { filePath, stage?: 'basic' | 'full' }
+ *   - 'basic' skips the LLM refinement (fast: used to drive the
+ *     "Analysis Complete" step in the import wizard).
+ *   - 'full'  runs the full pipeline including optional Groq refinement
+ *     and is what the grid view consumes.
+ */
+router.post('/:id/analyze-document', protect, async (req, res) => {
+    try {
+        const { filePath, stage } = req.body || {};
+        if (!filePath) return res.status(400).json({ message: 'filePath is required' });
+
+        const project = await Project.findOne({ _id: req.params.id, members: req.user.id });
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        // Resolve relative paths against the server cwd (multer stores under uploads/)
+        const resolved = path.isAbsolute(filePath) ? filePath : path.join(process.cwd(), filePath);
+
+        const ext = path.extname(resolved).toLowerCase();
+        if (!['.xlsx', '.xls', '.csv'].includes(ext)) {
+            return res.status(400).json({
+                message: 'Structural analysis is currently supported only for .xlsx, .xls and .csv files',
+                fileType: ext.slice(1).toUpperCase() || 'UNKNOWN'
+            });
+        }
+
+        const analysis = await analyzeWorkbook(resolved, { stage: stage === 'basic' ? 'basic' : 'full' });
+
+        // Persist the latest analysis blob so a refresh does not lose progress
+        if (stage !== 'basic') {
+            project.importDraft = {
+                fileName: path.basename(resolved),
+                analysis,
+                savedAt: new Date()
+            };
+            await project.save();
+        }
+
+        res.status(200).json(analysis);
+    } catch (error) {
+        console.error('Analyze document failed:', error);
+        res.status(500).json({ message: 'Failed to analyze document', error: error.message });
+    }
+});
+
+/**
+ * POST /api/projects/:id/import-document
+ * Persist the user-edited survey structure into ProjectQuestion records.
+ *
+ * Body shape:
+ * {
+ *   fileName: string,
+ *   sheets: [
+ *     {
+ *       name: string,
+ *       columns: [{ index, kind, role }],     // optional — used to grab answer cell
+ *       rows:    [{ role, cells: [...] }]
+ *     }
+ *   ]
+ * }
+ */
+router.post('/:id/import-document', protect, async (req, res) => {
+    try {
+        const project = await Project.findOne({ _id: req.params.id, members: req.user.id });
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        const { sheets, fileName } = req.body || {};
+        if (!Array.isArray(sheets) || sheets.length === 0) {
+            return res.status(400).json({ message: 'sheets array is required' });
+        }
+
+        // We tag every inserted doc with sourceFile so the Sections page can
+        // group sections under their parent file, and so re-imports of the
+        // same file replace (rather than append to) the existing rows.
+        const sourceFile = (fileName && String(fileName).trim()) || 'Imported Document';
+
+        const docs = [];
+        const sectionTally = new Set();
+
+        for (const sheet of sheets) {
+            const cols = Array.isArray(sheet.columns) ? sheet.columns : [];
+            const questionColIdx = cols.find((c) => c.kind === 'question')?.index;
+            const answerColIdx   = cols.find((c) => c.kind === 'answer')?.index;
+            const sectionColIdx  = cols.find((c) => c.kind === 'section')?.index;
+            const hasAnswerColumn = answerColIdx !== undefined;
+
+            let currentSection = sheet.name || 'General';
+            const rows = Array.isArray(sheet.rows) ? sheet.rows : [];
+
+            for (const row of rows) {
+                const cells = Array.isArray(row.cells) ? row.cells : [];
+                const role = String(row.role || '').toUpperCase();
+
+                // Refresh currentSection from the row's section column whenever
+                // it carries fresh content (works for both 'S' rows and 'Q' rows
+                // that also introduce a new section).
+                if (sectionColIdx !== undefined) {
+                    const v = cells[sectionColIdx];
+                    if (v !== undefined && v !== null && String(v).trim() !== '') {
+                        const name = String(v).trim();
+                        if (name !== currentSection) currentSection = name;
+                        sectionTally.add(currentSection);
+                    }
+                }
+
+                if (role === 'S') {
+                    if (sectionColIdx === undefined) {
+                        const candidate = cells.find(
+                            (c) => c !== undefined && c !== null && String(c).trim() !== ''
+                        );
+                        if (candidate) currentSection = String(candidate).trim();
+                        sectionTally.add(currentSection);
+                    }
+                    continue;
+                }
+
+                if (role !== 'Q') continue;
+
+                const questionText =
+                    (questionColIdx !== undefined && cells[questionColIdx])
+                        ? String(cells[questionColIdx]).trim()
+                        : String(cells.find((c) => c !== undefined && c !== null && String(c).trim() !== '') || '').trim();
+
+                if (!questionText) continue;
+
+                const answerText = hasAnswerColumn && cells[answerColIdx]
+                    ? String(cells[answerColIdx]).trim()
+                    : '';
+
+                // A question is "completed" only when the user has provided a real
+                // answer. An empty cell in the Answer column does NOT count, and
+                // sheets without an Answer column at all stay UNASSIGNED.
+                const isCompleted = hasAnswerColumn && answerText.length > 0;
+
+                docs.push({
+                    projectId: project._id,
+                    sourceFile,
+                    section: currentSection,
+                    question: questionText,
+                    answer: answerText,
+                    refinedAnswer: answerText,
+                    status: isCompleted ? 'COMPLETED' : 'UNASSIGNED'
+                });
+                sectionTally.add(currentSection);
+            }
+        }
+
+        if (docs.length === 0) {
+            return res.status(400).json({ message: 'No questions found in the supplied sheets' });
+        }
+
+        // Re-imports of the SAME file should replace, not append. Clear any
+        // previous questions tied to this sourceFile before inserting fresh ones.
+        await ProjectQuestion.deleteMany({ projectId: project._id, sourceFile });
+
+        const inserted = await ProjectQuestion.insertMany(docs);
+
+        // Clear the cached draft so the next upload starts clean
+        project.importDraft = null;
+        if (fileName) project.rfpFile = project.rfpFile || fileName;
+        await project.save();
+
+        res.status(201).json({
+            insertedQuestions: inserted.length,
+            insertedSections: sectionTally.size,
+            sourceFile
+        });
+    } catch (error) {
+        console.error('Import document failed:', error);
+        res.status(500).json({ message: 'Failed to import document', error: error.message });
+    }
+});
+
+/**
+ * POST /api/projects/:id/quality-check
+ * Run a heuristic quality check on this project's questions and return any
+ * issues found (missing answers, too short, placeholders, duplicates, etc.).
+ *
+ * Body (optional):
+ *   { sectionKeys: ["fileName::sectionName", ...] }   — restrict the scan
+ *                                                        to a subset of sections
+ *
+ * If the body is omitted, every question on the project is scanned.
+ */
+router.post('/:id/quality-check', protect, async (req, res) => {
+    try {
+        const project = await Project.findOne({ _id: req.params.id, members: req.user.id });
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        const { sectionKeys } = req.body || {};
+
+        let questions = await ProjectQuestion.find({ projectId: project._id }).lean();
+
+        // Optional filter — keep only questions whose `${sourceFile}::${section}`
+        // appears in the supplied list. We compare against `'General'` as the
+        // fallback for legacy questions without a sourceFile.
+        if (Array.isArray(sectionKeys) && sectionKeys.length > 0) {
+            const wanted = new Set(sectionKeys);
+            questions = questions.filter((q) => {
+                const key = `${q.sourceFile || 'General'}::${q.section || 'General'}`;
+                return wanted.has(key);
+            });
+        }
+
+        const result = runQualityCheck(questions);
+
+        res.status(200).json({
+            scanned: questions.length,
+            ...result
+        });
+    } catch (error) {
+        console.error('Quality check failed:', error);
+        res.status(500).json({ message: 'Quality check failed', error: error.message });
+    }
+});
+
+/**
+ * POST /api/projects/:id/ai-draft
+ * Run AI Draft against the project's questions, optionally restricted to a
+ * subset of `${file}::${section}` keys. Each question is sent through
+ * answerService.getAnswer() which respects the supplied content-source filter.
+ *
+ * Body:
+ *   {
+ *     sectionKeys?: string[]                   // optional scope
+ *     contentTypes?: ('qa_pairs'|'documents')[]   // default: both
+ *     instructions?: string                    // currently logged for audit;
+ *                                              // future: inject into prompt
+ *     language?: string                        // default: 'English' — passed
+ *                                              // through verbatim today,
+ *                                              // hook for later i18n routing
+ *   }
+ *
+ * Persists the produced answer back onto each ProjectQuestion as
+ * `refinedAnswer` (and `status: COMPLETED` when an actual answer was produced).
+ * Returns a summary of the run.
+ */
+router.post('/:id/ai-draft', protect, async (req, res) => {
+    try {
+        const project = await Project.findOne({ _id: req.params.id, members: req.user.id });
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        const {
+            sectionKeys,
+            contentTypes,
+            instructions,
+            language = 'English',
+        } = req.body || {};
+
+        // Resolve target questions
+        let questions = await ProjectQuestion.find({ projectId: project._id });
+        if (Array.isArray(sectionKeys) && sectionKeys.length > 0) {
+            const wanted = new Set(sectionKeys);
+            questions = questions.filter((q) => {
+                const key = `${q.sourceFile || 'General'}::${q.section || 'General'}`;
+                return wanted.has(key);
+            });
+        }
+
+        if (questions.length === 0) {
+            return res.status(400).json({ message: 'No questions match the supplied scope' });
+        }
+
+        const sources = Array.isArray(contentTypes) && contentTypes.length > 0
+            ? contentTypes
+            : ['qa_pairs', 'documents'];
+
+        // Run getAnswer per question. Sequential + paced — avoids the Groq
+        // free-tier rate limiter (≈30 RPM, ≈6k TPM on the 70b text model).
+        // Each call is also bucketed into one of: generated / not_found /
+        // rate_limited / error so the client can show an honest summary.
+        const generated = [];
+        const failed = [];
+
+        const isRateLimitedAnswer = (answer) =>
+            !!answer && /(rate.?limit|⚠️)/i.test(answer);
+        const isEmptyAnswer = (answer) =>
+            !answer || /^no relevant/i.test(answer) || /not found/i.test(answer);
+
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+
+            // Pace the calls — only after the first one, so we don't artificially
+            // delay short single-question runs.
+            if (i > 0) await sleep(AI_DRAFT_INTER_QUESTION_DELAY_MS);
+
+            let result;
+            try {
+                result = await getAnswer(q.question, req.user.id, 'both', { contentTypes: sources });
+            } catch (err) {
+                console.error(`[ai-draft] threw for question ${q._id}:`, err.message);
+                failed.push({ questionId: String(q._id), reason: 'error', message: err.message });
+                continue;
+            }
+
+            const answer = (result?.answer || '').trim();
+
+            if (result?.source === 'error' || isRateLimitedAnswer(answer)) {
+                failed.push({ questionId: String(q._id), reason: 'rate_limited' });
+                continue;
+            }
+
+            if (isEmptyAnswer(answer)) {
+                failed.push({ questionId: String(q._id), reason: 'no_match' });
+                continue;
+            }
+
+            // Real answer — persist it
+            q.refinedAnswer = answer;
+            q.answer = q.answer || answer;
+            q.confidence = result.confidence || 0;
+            q.status = 'COMPLETED';
+            q.source = result.source === 'qa_pair' ? 'content_library' : 'document';
+            q.matchType = result.matchType || 'fallback';
+            q.references = result.references || [];
+            await q.save();
+
+            generated.push({
+                questionId: String(q._id),
+                source: result.source,
+                confidence: result.confidence,
+            });
+        }
+
+        const rateLimitedCount = failed.filter((f) => f.reason === 'rate_limited').length;
+
+        res.status(200).json({
+            attempted: questions.length,
+            generated: generated.length,
+            failed: failed.length,
+            rateLimited: rateLimitedCount,
+            sources,
+            language,
+            instructions: instructions ? String(instructions).slice(0, 500) : null,
+            results: generated,
+            failures: failed,
+        });
+    } catch (error) {
+        console.error('AI Draft failed:', error);
+        res.status(500).json({ message: 'AI Draft failed', error: error.message });
     }
 });
 

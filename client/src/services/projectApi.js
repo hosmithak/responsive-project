@@ -15,7 +15,7 @@ export const createProject = async (projectData) => {
 };
 
 /**
- * POST /api/projects/upload
+ * POST /api/projects/upload    
  * Create project and automatically extract/answer questions from file
  */
 export const createAutomatedProject = async (formData) => {
@@ -111,5 +111,66 @@ export const updateQuestionAnswer = async (questionId, refinedAnswer) => {
  */
 export const searchUsers = async () => {
     const { data } = await API.get('/projects/users/search');
+    return data;
+};
+
+/**
+ * POST /api/projects/:id/analyze-document
+ * Run the structural classifier on the uploaded document and return the
+ * per-sheet, per-row, per-column role map used by the import grid.
+ *
+ * @param {string} projectId
+ * @param {string} filePath  Path returned by /upload-document
+ * @param {'basic'|'full'} stage  'basic' skips LLM refinement (used to drive
+ *                                the "Analysis Complete" step); 'full' runs
+ *                                the complete pipeline.
+ */
+export const analyzeProjectDocument = async (projectId, filePath, stage = 'full') => {
+    const { data } = await API.post(`/projects/${projectId}/analyze-document`, { filePath, stage });
+    return data;
+};
+
+/**
+ * POST /api/projects/:id/import-document
+ * Persist the user-edited survey structure into ProjectQuestion records.
+ *
+ * @param {string} projectId
+ * @param {{ fileName: string, sheets: Array }} payload
+ */
+export const importProjectDocument = async (projectId, payload) => {
+    const { data } = await API.post(`/projects/${projectId}/import-document`, payload);
+    return data;
+};
+
+/**
+ * POST /api/projects/:id/quality-check
+ * Run heuristic quality checks on the project's questions and return any
+ * issues found. Optionally restricted to a subset of `${file}::${section}` keys.
+ *
+ * @param {string} projectId
+ * @param {string[] | undefined} sectionKeys
+ */
+export const runProjectQualityCheck = async (projectId, sectionKeys) => {
+    const body = Array.isArray(sectionKeys) && sectionKeys.length > 0 ? { sectionKeys } : {};
+    const { data } = await API.post(`/projects/${projectId}/quality-check`, body);
+    return data;
+};
+
+/**
+ * POST /api/projects/:id/ai-draft
+ * Run AI Draft against the selected sections of a project. Each question
+ * is dispatched through the answer service which respects the supplied
+ * content sources (`'qa_pairs'` and/or `'documents'`).
+ *
+ * @param {string} projectId
+ * @param {{
+ *   sectionKeys?: string[],
+ *   contentTypes?: ('qa_pairs'|'documents')[],
+ *   instructions?: string,
+ *   language?: string
+ * }} payload
+ */
+export const runProjectAiDraft = async (projectId, payload = {}) => {
+    const { data } = await API.post(`/projects/${projectId}/ai-draft`, payload);
     return data;
 };

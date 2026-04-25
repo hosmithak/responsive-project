@@ -10,6 +10,13 @@ const projectQuestionSchema = new mongoose.Schema({
         type: String,
         default: 'General'
     },
+    // Original file these questions were imported from. Used by the Sections
+    // page to group sections under their source-document parent row.
+    sourceFile: {
+        type: String,
+        default: null,
+        index: true
+    },
     question: {
         type: String,
         required: true

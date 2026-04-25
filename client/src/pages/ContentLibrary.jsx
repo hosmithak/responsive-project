@@ -31,12 +31,13 @@ const ContentLibrary = () => {
     const [newQA, setNewQA] = useState({ question: '', answer: '', category: 'General', tags: '' });
 
     // Doc upload state
-    const [docFile, setDocFile] = useState(null);
+    const [docFiles, setDocFiles] = useState([]);
     const [docCategory, setDocCategory] = useState('General');
     const [docTags, setDocTags] = useState('');
     const [uploading, setUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState('');
     const [uploadSummary, setUploadSummary] = useState(null);
+    const [uploadResults, setUploadResults] = useState([]);
 
     // Chunks Modal
     const [showChunksModal, setShowChunksModal] = useState(false);
@@ -117,26 +118,50 @@ const ContentLibrary = () => {
 
     const handleUploadDoc = async (e) => {
         e.preventDefault();
-        if (!docFile) return alert('Please select a file');
+        if (!docFiles || docFiles.length === 0) return alert('Please select at least one file');
         setUploading(true);
-        setUploadProgress('📤 Uploading file...');
-        try {
-            const result = await uploadDocument(docFile, docCategory, docTags);
-            setUploadSummary(result);
-            setUploadProgress('✅ Processing complete!');
-            setTimeout(() => {
-                setShowDocModal(false);
-                setUploadSummary(null);
-                setUploadProgress('');
-                setDocFile(null);
-                fetchContent();
-            }, 2000);
-        } catch (err) {
-            alert('Upload failed');
-            setUploadProgress('');
-        } finally {
-            setUploading(false);
+        setUploadResults([]);
+
+        const total = docFiles.length;
+        const results = [];
+
+        for (let i = 0; i < total; i++) {
+            const file = docFiles[i];
+            setUploadProgress(`📤 Uploading ${i + 1} of ${total}: ${file.name}...`);
+            try {
+                const result = await uploadDocument(file, docCategory, docTags);
+                results.push({
+                    name: file.name,
+                    status: 'success',
+                    defaultChunks: result?.defaultChunks ?? 0,
+                    doclingChunks: result?.doclingChunks ?? 0,
+                });
+            } catch (err) {
+                console.error(`Upload failed for ${file.name}:`, err);
+                results.push({
+                    name: file.name,
+                    status: 'failed',
+                    error: err?.response?.data?.message || err?.message || 'Upload failed',
+                });
+            }
+            setUploadResults([...results]);
         }
+
+        const successCount = results.filter(r => r.status === 'success').length;
+        setUploadProgress(`✅ Processed ${successCount} of ${total} document${total > 1 ? 's' : ''}`);
+        setUploadSummary({ total, successCount, failedCount: total - successCount });
+
+        // Refresh list immediately so newly uploaded docs are visible
+        fetchContent();
+
+        setTimeout(() => {
+            setShowDocModal(false);
+            setUploadSummary(null);
+            setUploadProgress('');
+            setUploadResults([]);
+            setDocFiles([]);
+            setUploading(false);
+        }, 2500);
     };
 
     const handleViewChunks = async (doc) => {
@@ -305,16 +330,120 @@ const ContentLibrary = () => {
 
             {/* Doc Modal */}
             {showDocModal && (
-                <div className="cl-modal-overlay" onClick={() => setShowDocModal(false)}>
+                <div
+                    className="cl-modal-overlay"
+                    onClick={() => {
+                        if (uploading) return;
+                        setShowDocModal(false);
+                        setDocFiles([]);
+                        setUploadProgress('');
+                        setUploadResults([]);
+                        setUploadSummary(null);
+                    }}
+                >
                     <div className="cl-modal" onClick={e => e.stopPropagation()}>
-                        <h2>Upload Document</h2>
+                        <h2>Upload Document{docFiles.length > 1 ? 's' : ''}</h2>
                         <form onSubmit={handleUploadDoc}>
-                            <input type="file" onChange={e => setDocFile(e.target.files[0])} required />
-                            <input type="text" placeholder="Category" value={docCategory} onChange={e => setDocCategory(e.target.value)} />
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                multiple
+                                onChange={e => {
+                                    const files = Array.from(e.target.files || []);
+                                    // Append to existing selection so users can add files in batches
+                                    setDocFiles(prev => {
+                                        const existingKeys = new Set(prev.map(f => `${f.name}-${f.size}`));
+                                        const merged = [...prev];
+                                        for (const f of files) {
+                                            const k = `${f.name}-${f.size}`;
+                                            if (!existingKeys.has(k)) {
+                                                merged.push(f);
+                                                existingKeys.add(k);
+                                            }
+                                        }
+                                        return merged;
+                                    });
+                                    // Reset native input so selecting the same file again still triggers change
+                                    e.target.value = '';
+                                }}
+                                required={docFiles.length === 0}
+                            />
+
+                            {docFiles.length > 0 && (
+                                <div className="cl-selected-files">
+                                    <div className="cl-selected-files-header">
+                                        <span>{docFiles.length} file{docFiles.length > 1 ? 's' : ''} selected</span>
+                                        {!uploading && (
+                                            <button
+                                                type="button"
+                                                className="cl-clear-files"
+                                                onClick={() => setDocFiles([])}
+                                            >
+                                                Clear all
+                                            </button>
+                                        )}
+                                    </div>
+                                    <ul className="cl-file-list">
+                                        {docFiles.map((file, idx) => {
+                                            const ext = file.name.split('.').pop().toLowerCase();
+                                            const result = uploadResults[idx];
+                                            return (
+                                                <li key={`${file.name}-${file.size}-${idx}`} className="cl-file-item">
+                                                    <span className="cl-file-icon">{FILE_ICONS[ext] || FILE_ICONS.default}</span>
+                                                    <span className="cl-file-name" title={file.name}>{file.name}</span>
+                                                    <span className="cl-file-size">{(file.size / 1024).toFixed(1)} KB</span>
+                                                    {result && (
+                                                        <span className={`cl-file-status ${result.status}`}>
+                                                            {result.status === 'success' ? '✅' : '❌'}
+                                                        </span>
+                                                    )}
+                                                    {!uploading && !result && (
+                                                        <button
+                                                            type="button"
+                                                            className="cl-file-remove"
+                                                            onClick={() =>
+                                                                setDocFiles(prev => prev.filter((_, i) => i !== idx))
+                                                            }
+                                                            aria-label={`Remove ${file.name}`}
+                                                        >
+                                                            ✕
+                                                        </button>
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            )}
+
+                            <input
+                                type="text"
+                                placeholder="Category"
+                                value={docCategory}
+                                onChange={e => setDocCategory(e.target.value)}
+                                disabled={uploading}
+                            />
                             {uploadProgress && <div className="progress-text">{uploadProgress}</div>}
                             <div className="modal-actions">
-                                <button type="button" onClick={() => setShowDocModal(false)}>Cancel</button>
-                                <button type="submit" className="btn-primary" disabled={uploading}>Upload</button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (uploading) return;
+                                        setShowDocModal(false);
+                                        setDocFiles([]);
+                                        setUploadProgress('');
+                                        setUploadResults([]);
+                                        setUploadSummary(null);
+                                    }}
+                                    disabled={uploading}
+                                >
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn-primary" disabled={uploading || docFiles.length === 0}>
+                                    {uploading
+                                        ? 'Uploading...'
+                                        : `Upload${docFiles.length > 1 ? ` (${docFiles.length})` : ''}`}
+                                </button>
                             </div>
                         </form>
                     </div>

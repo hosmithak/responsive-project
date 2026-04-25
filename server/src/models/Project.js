@@ -48,6 +48,10 @@ const projectSchema = new mongoose.Schema({
     sections: { type: Number, default: 1 },
     comments: { type: String, trim: true },
     rfpFile: { type: String },
+    // Cached structural analysis of the most recently uploaded RFP document.
+    // Populated by POST /api/projects/:id/analyze-document so the user can
+    // re-open the import grid without re-running the heavy parser.
+    importDraft: { type: mongoose.Schema.Types.Mixed, default: null },
     createdAt: {
         type: Date,
         default: Date.now
