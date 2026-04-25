@@ -16,8 +16,12 @@ const documentChunkSchema = new mongoose.Schema({
     },
     metadata: {
         page: Number,
-        position: Number
-    }
-});
+        position: Number,
+        tags: [String],
+        category: String
+    },
+    parserType: { type: String, enum: ['default', 'docling'], default: 'default' },
+    createdAt: { type: Date, default: Date.now }
+}, { timestamps: true });
 
 module.exports = mongoose.model('DocumentChunk', documentChunkSchema);

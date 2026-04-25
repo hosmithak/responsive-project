@@ -16,6 +16,7 @@ const Chatbot = () => {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const [parserType, setParserType] = useState('both');
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -35,7 +36,7 @@ const Chatbot = () => {
         setLoading(true);
 
         try {
-            const result = await askQuestion(q);
+            const result = await askQuestion(q, parserType);
             const botMsg = {
                 role: 'assistant',
                 content: result.answer,
@@ -113,6 +114,37 @@ const Chatbot = () => {
                         AI-Powered
                     </div>
                 </header>
+
+                {/* Parser Type Toggle */}
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '8px 24px',
+                    background: '#f8fafc',
+                    borderBottom: '1px solid #e2e8f0'
+                }}>
+                    <span style={{ fontSize: '0.78rem', color: '#64748b', marginRight: 8, fontWeight: 600 }}>Retrieval Source:</span>
+                    {[{v:'default',l:'🔧 Default'},{v:'docling',l:'🧬 Docling'},{v:'both',l:'🔄 Compare Both'}].map(opt => (
+                        <button
+                            key={opt.v}
+                            onClick={() => setParserType(opt.v)}
+                            style={{
+                                padding: '4px 14px',
+                                borderRadius: '16px',
+                                border: parserType === opt.v ? '2px solid #76bc21' : '1px solid #d1d5db',
+                                background: parserType === opt.v ? '#eef7e0' : '#fff',
+                                color: parserType === opt.v ? '#3d6b0e' : '#475569',
+                                fontSize: '0.78rem',
+                                fontWeight: parserType === opt.v ? 700 : 500,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s'
+                            }}
+                        >
+                            {opt.l}
+                        </button>
+                    ))}
+                </div>
 
                 {/* Messages Area */}
                 <div className="chat-messages">

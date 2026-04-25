@@ -1,0 +1,225 @@
+.ai-review-page {
+    background: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ─── Header ─── */
+.ai-review-header {
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-review-title {
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-review-title h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+}
+
+.ai-review-stats {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.stat-value.green { color: #10b981; }
+
+/* ─── Content ─── */
+.ai-review-content {
+    flex: 1;
+    padding: 24px;
+    padding-bottom: 100px; /* Space for bottom nav */
+}
+
+.review-section-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.section-card-header {
+    background: #f8fafc;
+    padding: 12px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 0.95rem;
+}
+
+.section-card-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.meta-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.meta-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* ─── Table ─── */
+.review-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.review-table th {
+    padding: 10px 20px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.review-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+    font-size: 0.88rem;
+}
+
+.col-q { width: 40%; color: #334155; font-weight: 500; }
+.col-status { width: 80px; text-align: center; }
+.col-icons { width: 100px; }
+.col-a { color: #475569; }
+
+.ai-writing {
+    color: #7c3aed;
+    font-style: italic;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ─── Bottom Nav ─── */
+.ai-review-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 48px;
+    gap: 8px;
+    overflow-x: auto;
+    z-index: 100;
+}
+
+.nav-section-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 30px;
+    white-space: nowrap;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.2s;
+}
+
+.nav-section-item.active {
+    background: #76bc21;
+    border-color: #76bc21;
+    color: #fff;
+}
+
+.nav-section-item .circle {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+}
+
+/* ─── Actions ─── */
+.answer-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.btn-answer-action {
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #64748b;
+}
+
+.btn-answer-action.apply:hover {
+    background: #76bc21;
+    color: #fff;
+    border-color: #76bc21;
+}
+
+.btn-answer-action.discard:hover {
+    background: #ef4444;
+    color: #fff;
+    border-color: #ef4444;
+}

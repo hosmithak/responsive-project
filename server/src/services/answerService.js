@@ -83,7 +83,7 @@ function deduplicateByContent(chunks, threshold = 0.60) {
 /**
  * Unified answer service with Strict Similarity-Based Retrieval.
  */
-async function getAnswer(question, userId = "600000000000000000000001") {
+async function getAnswer(question, userId = "600000000000000000000001", parserType = "both") {
     try {
         const cached = cacheGet(question);
         if (cached) return { ...cached, fromCache: true };
@@ -94,8 +94,16 @@ async function getAnswer(question, userId = "600000000000000000000001") {
             throw new Error("Failed to generate query embedding");
         }
 
-        // Step 2: Query ALL DocumentChunks
-        const allChunks = await DocumentChunk.find({});
+        // Step 2: Query DocumentChunks (filtered by parserType)
+        let chunkFilter = {};
+        if (parserType === 'default') {
+            chunkFilter = { parserType: { $in: ['default', null] } };
+        } else if (parserType === 'docling') {
+            chunkFilter = { parserType: 'docling' };
+        }
+        // 'both' = no filter (search everything)
+
+        const allChunks = await DocumentChunk.find(chunkFilter);
         
         // Step 3: Compute cosine similarity and Sort DESC
         const scoredChunks = allChunks.map(chunk => {

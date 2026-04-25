@@ -5,11 +5,9 @@ const NavMenu = ({ isOpen, onClose }) => {
     const navigate = useNavigate();
 
     const menuItems = [
-        { id: 'my-work', label: 'My Work', icon: '🏠', path: '/my-work', color: '#e7f3ff', count: 0 },
-        { id: 'projects', label: 'Projects', icon: '📂', path: '/projects', color: '#f0f4f9', count: 3, badgeColor: '#76bc21' },
-        { id: 'library', label: 'Content Library', icon: '📘', path: '/content', color: '#f8f1ff', count: 0 },
-        { id: 'rfp', label: 'RFP Automation', icon: '⚡', path: '/rfp', color: '#fff9e6', count: 0 },
-        { id: 'reports', label: 'Reports', icon: '📊', path: '/reports', color: '#f0faff', count: 0 },
+        { id: 'my-work', label: 'My Work', icon: '🏠', path: '/my-work', className: 'my-work' },
+        { id: 'projects', label: 'Projects', icon: '📂', path: '/projects', className: 'projects' },
+        { id: 'library', label: 'Content Library', icon: '📘', path: '/content', className: 'library' },
     ];
 
     if (!isOpen) return null;
@@ -23,16 +21,20 @@ const NavMenu = ({ isOpen, onClose }) => {
                             key={item.id}
                             className="nav-menu-item"
                             onClick={() => {
-                                navigate(item.path);
-                                onClose();
+                                if (item.path !== '#') {
+                                    navigate(item.path);
+                                    onClose();
+                                }
                             }}
                         >
-                            <div className="icon-wrapper" style={{ backgroundColor: item.color }}>
-                                <span className="menu-icon">{item.icon}</span>
-                                {item.count > 0 && (
-                                    <div className="menu-badge" style={{ backgroundColor: item.badgeColor || '#ff4d4f' }}>
-                                        {item.count}
-                                    </div>
+                            <div className={`icon-wrapper ${item.className}`}>
+                                {item.id === 'my-work' ? (
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                        <polyline points="9 22 9 12 15 12 15 22" />
+                                    </svg>
+                                ) : (
+                                    <span className="menu-icon">{item.icon}</span>
                                 )}
                             </div>
                             <span className="menu-label">{item.label}</span>
@@ -40,7 +42,14 @@ const NavMenu = ({ isOpen, onClose }) => {
                     ))}
                 </div>
                 <div className="nav-menu-footer">
-                    Powered by <span className="brand-text">responsive</span>
+                    <span style={{ opacity: 0.7 }}>Powered by</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <svg viewBox="0 0 32 32" fill="none" width="16" height="16">
+                            <path d="M16 2L2 10L16 18L30 10L16 2Z" fill="#76bc21" />
+                            <path d="M2 22L16 30L30 22" stroke="#76bc21" strokeWidth="2.5" strokeLinecap="round" />
+                        </svg>
+                        <span className="brand-text">responsive</span>
+                    </div>
                 </div>
             </div>
         </div>

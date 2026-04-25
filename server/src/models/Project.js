@@ -26,6 +26,14 @@ const projectSchema = new mongoose.Schema({
     },
     clientName: { type: String, trim: true },
     dueDate: { type: Date },
+    dueTime: { type: String, trim: true },
+    timezone: { type: String, trim: true },
+    category: { type: String, trim: true },
+    primaryContacts: { type: String, trim: true },
+    clientAddress1: { type: String, trim: true },
+    clientAddress2: { type: String, trim: true },
+    clientPhone: { type: String, trim: true },
+    clientEmail: { type: String, trim: true },
     stage: {
         type: String,
         enum: ['Opportunity', 'Review', 'Submitted', 'Completed', 'Draft', 'Won', 'Lost', 'No Result'],
@@ -38,6 +46,7 @@ const projectSchema = new mongoose.Schema({
     },
     value: { type: Number, default: 0 },
     sections: { type: Number, default: 1 },
+    comments: { type: String, trim: true },
     rfpFile: { type: String },
     createdAt: {
         type: Date,

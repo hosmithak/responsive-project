@@ -10,14 +10,14 @@ const { getAnswer } = require('../services/answerService');
  * Uses getAnswer() which searches Q&A first, then Documents.
  */
 router.post('/', protect, async (req, res) => {
-    const { question } = req.body;
+    const { question, parserType } = req.body;
 
     if (!question || typeof question !== 'string' || !question.trim()) {
         return res.status(400).json({ message: 'Question is required' });
     }
 
     try {
-        const result = await getAnswer(question.trim(), req.user.id);
+        const result = await getAnswer(question.trim(), req.user.id, parserType || 'both');
 
         return res.status(200).json({
             answer: result.answer,
@@ -26,6 +26,7 @@ router.post('/', protect, async (req, res) => {
             matchType: result.matchType,
             references: result.references || [],
             topChunkPreview: result.topChunkPreview,
+            parserType: parserType || 'both',
             question: question.trim()
         });
 

@@ -28,6 +28,21 @@ export const createAutomatedProject = async (formData) => {
 };
 
 /**
+ * POST /api/projects/:id/upload-document
+ * Upload a document to an existing project
+ */
+export const uploadProjectDocument = async (projectId, file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const { data } = await API.post(`/projects/${projectId}/upload-document`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    });
+    return data;
+};
+
+/**
  * PUT /api/projects/:id
  * Update project details
  */

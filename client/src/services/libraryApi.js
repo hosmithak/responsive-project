@@ -37,7 +37,7 @@ export const deleteQAPair = async (id) => {
 
 /**
  * POST /api/library/upload
- * Upload a document file
+ * Upload a document file (processed by BOTH default and docling parsers)
  */
 export const uploadDocument = async (file, category = '', tags = '') => {
     const formData = new FormData();

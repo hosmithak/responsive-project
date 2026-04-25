@@ -28,7 +28,11 @@ const upload = multer({ storage });
  */
 router.post('/', protect, async (req, res) => {
     try {
-        const { name, description, members = [], clientName, dueDate, stage, type, value, sections } = req.body;
+        const { 
+            name, description, members = [], clientName, dueDate, dueTime, timezone,
+            stage, type, value, sections, category, primaryContacts,
+            clientAddress1, clientAddress2, clientPhone, clientEmail, comments 
+        } = req.body;
 
         const allMembers = Array.from(new Set([...members, req.user.id]));
 
@@ -39,16 +43,73 @@ router.post('/', protect, async (req, res) => {
             members: allMembers,
             clientName,
             dueDate,
+            dueTime,
+            timezone,
             stage,
             type,
             value,
-            sections
+            sections,
+            category,
+            primaryContacts,
+            clientAddress1,
+            clientAddress2,
+            clientPhone,
+            clientEmail,
+            comments
         });
 
         await project.save();
         res.status(201).json(project);
     } catch (error) {
         res.status(500).json({ message: 'Project creation failed', error: error.message });
+    }
+});
+
+/**
+ * POST /api/projects/:id/upload-document
+ * Upload a document to an existing project for import
+ */
+router.post('/:id/upload-document', protect, upload.single('file'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+
+        const project = await Project.findOne({ _id: req.params.id, members: req.user.id });
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        const ext = path.extname(req.file.originalname).toLowerCase();
+        let sheetCount = 1;
+        let fileType = 'Document';
+
+        // Determine file type and sheet count
+        if (ext === '.xlsx' || ext === '.xls') {
+            fileType = 'Excel File';
+            try {
+                const xlsx = require('xlsx');
+                const workbook = xlsx.readFile(req.file.path);
+                sheetCount = workbook.SheetNames.length;
+            } catch (e) {
+                sheetCount = 1;
+            }
+        } else if (ext === '.pdf') {
+            fileType = 'PDF File';
+        } else if (ext === '.docx') {
+            fileType = 'Word Document';
+        }
+
+        // Store the file reference on the project
+        project.rfpFile = req.file.path;
+        await project.save();
+
+        res.status(200).json({
+            message: 'Document uploaded and analyzed successfully',
+            fileName: req.file.originalname,
+            fileType,
+            sheetCount,
+            filePath: req.file.path
+        });
+    } catch (error) {
+        console.error('Document upload failed:', error);
+        res.status(500).json({ message: 'Document upload failed', error: error.message });
     }
 });
 
@@ -386,6 +447,59 @@ router.put('/questions/:questionId', protect, async (req, res) => {
     } catch (error) {
         console.error('Update question failed:', error);
         res.status(500).json({ message: 'Failed to update question', error: error.message });
+    }
+});
+
+/**
+ * GET /api/projects/:id/export
+ * Generate a ZIP file with responses Excel and project documents
+ */
+router.get('/:id/export', protect, async (req, res) => {
+    try {
+        const archiver = require('archiver');
+        const XLSX = require('xlsx');
+        const fs = require('fs-extra');
+
+        const project = await Project.findOne({ _id: req.params.id, members: req.user.id });
+        if (!project) return res.status(404).json({ message: 'Project not found' });
+
+        const questions = await ProjectQuestion.find({ projectId: project._id });
+
+        // 1. Create Excel file
+        const wb = XLSX.utils.book_new();
+        const data = questions.map((q, idx) => ({
+            '#': idx + 1,
+            'Section': q.section,
+            'Question': q.question,
+            'Answer': q.refinedAnswer || q.answer,
+            'Status': q.status
+        }));
+        const ws = XLSX.utils.json_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, "Responses");
+        const excelBuffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+
+        // 2. Set headers for ZIP download
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Disposition', `attachment; filename="${project.name.replace(/\s+/g, '_')}_export.zip"`);
+
+        const archive = archiver('zip', { zlib: { level: 9 } });
+        archive.pipe(res);
+
+        // Add Excel to ZIP
+        archive.append(excelBuffer, { name: 'responses.xlsx' });
+
+        // 3. Add original RFP document to ZIP if exists
+        if (project.rfpFile && await fs.pathExists(project.rfpFile)) {
+            const fileName = path.basename(project.rfpFile);
+            archive.file(project.rfpFile, { name: `documents/${fileName}` });
+        }
+
+        await archive.finalize();
+    } catch (error) {
+        console.error('Export failed:', error);
+        if (!res.headersSent) {
+            res.status(500).json({ message: 'Export failed', error: error.message });
+        }
     }
 });
 

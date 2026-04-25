@@ -2,19 +2,18 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { getWorkProjects } from '../services/workApi';
-import NavMenu from '../components/NavMenu';
+import GlobalLayout from '../components/GlobalLayout';
 import './MyWork.css';
 
 const MyWork = () => {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const [expandedProjectId, setExpandedProjectId] = useState(null);
-    const [activeTab, setActiveTab] = useState('project'); // 'project' or 'calendar'
+    const [activeTab, setActiveTab] = useState('project'); 
     const [viewDate, setViewDate] = useState(new Date());
-    const [isNavOpen, setIsNavOpen] = useState(false);
 
     useEffect(() => {
         fetchProjects();
@@ -25,6 +24,7 @@ const MyWork = () => {
             setLoading(true);
             const data = await getWorkProjects();
             setProjects(data);
+            if (data.length > 0) setExpandedProjectId(data[0]._id);
         } catch (err) {
             console.error('Fetch error:', err);
         } finally {
@@ -36,12 +36,16 @@ const MyWork = () => {
         setExpandedProjectId(expandedProjectId === id ? null : id);
     };
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
+    const userName = user?.email?.split('@')[0]?.toUpperCase() || 'Ashish';
 
-    const userName = user?.email?.split('@')[0]?.toUpperCase() || 'USER';
+    const tabs = [
+        { id: 'project', label: 'Project View' },
+        { id: 'calendar', label: 'Calendar View' }
+    ];
+
+    const navigateToTask = (projectId, taskId) => {
+        navigate(`/projects/${projectId}/answering?tab=TASKS&taskId=${taskId || ''}`);
+    };
 
     // Calendar Logic
     const getCalendarDays = () => {
@@ -49,19 +53,15 @@ const MyWork = () => {
         const month = viewDate.getMonth();
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-
         const days = [];
-        // Previous month days
         const prevMonthLastDay = new Date(year, month, 0).getDate();
         for (let i = firstDay - 1; i >= 0; i--) {
             days.push({ day: prevMonthLastDay - i, currentMonth: false, date: new Date(year, month - 1, prevMonthLastDay - i) });
         }
-        // Current month days
         for (let i = 1; i <= daysInMonth; i++) {
             days.push({ day: i, currentMonth: true, date: new Date(year, month, i) });
         }
-        // Next month days
-        const totalCells = 42; // 6 rows * 7 days
+        const totalCells = 42; 
         const nextMonthDays = totalCells - days.length;
         for (let i = 1; i <= nextMonthDays; i++) {
             days.push({ day: i, currentMonth: false, date: new Date(year, month + 1, i) });
@@ -82,7 +82,7 @@ const MyWork = () => {
 
     const getProjectsForDate = (date) => {
         return projects.filter(p => {
-            const pDate = new Date(p.createdAt); // Using createdAt as placeholder for due date
+            const pDate = new Date(p.createdAt); 
             return pDate.getDate() === date.getDate() &&
                 pDate.getMonth() === date.getMonth() &&
                 pDate.getFullYear() === date.getFullYear();
@@ -90,180 +90,153 @@ const MyWork = () => {
     };
 
     return (
-        <div className="mywork-app-container">
-            <NavMenu isOpen={isNavOpen} onClose={() => setIsNavOpen(false)} />
-
-            {/* Top Navigation Bar */}
-            <header className="app-top-bar">
-                <div className="top-left">
-                    <div className="app-launcher" onClick={() => setIsNavOpen(!isNavOpen)}>⠿</div>
-                    <div className="responsive-logo">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#76bc21" />
-                            <path d="M2 17L12 22L22 17" stroke="#76bc21" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                            <path d="M2 12L12 17L22 12" stroke="#76bc21" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </div>
-                    <div className="greeting">Hi {userName}!</div>
-                </div>
-
-                <div className="top-center">
-                    <nav className="view-tabs">
-                        <button
-                            className={`view-tab ${activeTab === 'project' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('project')}
-                        >
-                            Project View
-                        </button>
-                        <button
-                            className={`view-tab ${activeTab === 'calendar' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('calendar')}
-                        >
-                            Calendar View
-                        </button>
-                    </nav>
-                </div>
-
-                <div className="top-right">
-                    <button className="icon-action" title="Search">🔍</button>
-                    <button className="icon-action" title="Calendar">📅</button>
-                    <button className="icon-action btn-ask">Ask</button>
-                    <button className="icon-action" title="Notifications">🔔</button>
-                    <button className="icon-action" title="Help">❓</button>
-                    <div className="user-initials-avatar">{userName[0]}</div>
-                </div>
-            </header>
-
-            <div className="mywork-layout-content">
-                {/* Main Content Area */}
-                <main className="projects-section">
-                    {activeTab === 'project' ? (
-                        <>
+        <GlobalLayout 
+            title={`Hi ${userName}!`}
+            tabs={tabs}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+        >
+            <div className="mywork-refactored">
+                {activeTab === 'project' ? (
+                    <div className="mywork-split-layout">
+                        {/* LEFT SECTION (70%) */}
+                        <div className="mywork-left-panel">
                             {/* Filter Bar */}
-                            <div className="filter-shelf">
-                                <div className="filter-group">
-                                    <select className="filter-select"><option>All</option></select>
-                                    <select className="filter-select"><option>Task Type</option></select>
-                                    <select className="filter-select"><option>Projects</option></select>
-                                    <select className="filter-select"><option>Project Type</option></select>
-                                    <select className="filter-select"><option>Content Type</option></select>
+                            <div className="mywork-filter-bar">
+                                <div className="filter-group-inline">
+                                    <select className="minimal-select"><option>All</option></select>
+                                    <button className="filter-chip">Task Type <span className="count">6</span></button>
+                                    <button className="filter-chip">Projects <span className="count">12</span></button>
+                                    <button className="filter-chip">Project Type <span className="count">4</span></button>
+                                    <button className="filter-chip">Content Type <span className="count">4</span></button>
                                 </div>
-                                <div className="filter-toggles">
-                                    <label className="toggle-switch">
+                                <div className="overdue-toggle-wrap">
+                                    <label className="switch-label">
                                         <input type="checkbox" />
-                                        <span className="slider"></span>
-                                        <span className="toggle-label">Overdue Only</span>
+                                        <span className="switch-text">Overdue Only</span>
                                     </label>
                                 </div>
                             </div>
 
-                            <div className="projects-listing">
-                                <div className="listing-header">
-                                    <span className="chevron-icon">▼</span> Projects
+                            {/* Project Grouped List */}
+                            <div className="grouped-project-list">
+                                <div className="list-main-title">
+                                    <span className="chevron-main">▼</span> Projects
                                 </div>
 
                                 {loading ? (
-                                    <div className="loading-projects">Loading workspace...</div>
+                                    <div className="loading-state">Loading your tasks...</div>
                                 ) : (
-                                    <div className="project-items">
+                                    <div className="project-blocks">
                                         {projects.map((p) => (
-                                            <div key={p._id} className={`project-item-bar ${expandedProjectId === p._id ? 'expanded' : ''}`}>
-                                                <div className="project-bar-header" onClick={() => handleToggleExpand(p._id)}>
-                                                    <div className="project-name-group">
-                                                        <span className="project-title">{p.name}</span>
-                                                    </div>
-                                                    <div className="project-status-group">
+                                            <div key={p._id} className={`project-block-card ${expandedProjectId === p._id ? 'is-expanded' : ''}`}>
+                                                <div className="block-header" onClick={() => handleToggleExpand(p._id)}>
+                                                    <span className="project-name-label">{p.name}</span>
+                                                    <div className="block-status-info">
                                                         {p.completionPercentage < 100 && (
-                                                            <span className="overdue-tag">
-                                                                <span className="error-icon">!</span> Overdue Items
-                                                            </span>
+                                                            <div className="overdue-indicator-high">
+                                                                <span className="overdue-circle">!</span> Overdue Items
+                                                            </div>
                                                         )}
-                                                        <span className={`expand-arrow ${expandedProjectId === p._id ? 'up' : 'down'}`}>▼</span>
+                                                        <span className="expand-arrow-icon">
+                                                            {expandedProjectId === p._id ? '▲' : '▼'}
+                                                        </span>
                                                     </div>
                                                 </div>
 
                                                 {expandedProjectId === p._id && (
-                                                    <div className="project-bar-expanded">
-                                                        <div className="task-item" onClick={() => navigate(`/projects/${p._id}`)}>
-                                                            <div className="task-info">
-                                                                <span className="task-bullet"></span>
-                                                                <span className="task-name">RFP Submission Due</span>
+                                                    <div className="block-content-tasks">
+                                                        <div className="task-row-modern">
+                                                            <div className="task-main-info">
+                                                                <span 
+                                                                    className="task-status-dot overdue"
+                                                                    onClick={(e) => { e.stopPropagation(); navigateToTask(p._id, 'rfp-due'); }}
+                                                                ></span>
+                                                                <span 
+                                                                    className="task-title-link"
+                                                                    onClick={(e) => { e.stopPropagation(); navigateToTask(p._id, 'rfp-due'); }}
+                                                                >
+                                                                    RFP Submission Due
+                                                                </span>
                                                             </div>
-                                                            <div className="task-deadline">
-                                                                <span className="date-badge">📅 {new Date(p.createdAt).toLocaleDateString()}</span>
-                                                                <span className="add-task-btn">+</span>
+                                                            <div className="task-meta-info">
+                                                                <span className="overdue-date-badge">! 2026-01-28</span>
+                                                                <button className="add-subtask-btn">+</button>
+                                                            </div>
+                                                        </div>
+                                                        <div className="task-row-modern">
+                                                            <div className="task-main-info">
+                                                                <span className="task-status-dot upcoming"></span>
+                                                                <span className="task-title-link">Next task due 2026-04-26</span>
+                                                            </div>
+                                                            <div className="task-meta-info">
+                                                                <button className="add-subtask-btn">+</button>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 )}
                                             </div>
                                         ))}
-                                        {projects.length === 0 && (
-                                            <div className="empty-projects-state">
-                                                No active projects in your workspace.
-                                            </div>
-                                        )}
                                     </div>
                                 )}
                             </div>
-                        </>
-                    ) : (
-                        <div className="calendar-container">
-                            <div className="calendar-controls">
-                                <div className="calendar-nav">
-                                    <button className="nav-btn" onClick={() => changeMonth(-1)}>❮</button>
-                                    <button className="nav-btn" onClick={() => changeMonth(1)}>❯</button>
-                                    <button className="today-btn" onClick={() => setViewDate(new Date())}>Today</button>
-                                </div>
-                                <div className="calendar-current-month">
-                                    {viewDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
-                                </div>
-                                <div className="calendar-view-modes">
-                                    <button className="mode-btn active">Month</button>
-                                    <button className="mode-btn">Week</button>
-                                    <button className="mode-btn">Day</button>
-                                </div>
-                            </div>
+                        </div>
 
-                            <div className="calendar-grid">
-                                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                                    <div key={d} className="calendar-day-label">{d}</div>
-                                ))}
-                                {getCalendarDays().map((d, index) => (
-                                    <div
-                                        key={index}
-                                        className={`calendar-cell ${!d.currentMonth ? 'overflow' : ''} ${isToday(d.date) ? 'today' : ''}`}
-                                    >
-                                        <span className="day-number">{d.day}</span>
-                                        <div className="cell-content">
-                                            {getProjectsForDate(d.date).map(p => (
-                                                <div key={p._id} className="calendar-event-dot" title={p.name}>
-                                                    <span className="dot"></span>
-                                                    <span className="event-label">{p.name}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
+                        {/* RIGHT SECTION (30%) */}
+                        <div className="mywork-right-panel">
+                            <div className="discussions-panel-card">
+                                <h3 className="discussions-title">Discussions (0)</h3>
+                                <div className="discussions-empty-state">
+                                    <div className="empty-chat-icon">💬</div>
+                                    <h4>No new conversations</h4>
+                                    <p>When people mention you, the thread will appear here.</p>
+                                </div>
                             </div>
                         </div>
-                    )}
-                </main>
+                    </div>
+                ) : (
+                    /* Calendar View */
+                    <div className="calendar-view-wrap">
+                        <div className="calendar-header-controls">
+                            <div className="cal-nav-btns">
+                                <button onClick={() => changeMonth(-1)}>❮</button>
+                                <button onClick={() => changeMonth(1)}>❯</button>
+                                <button className="cal-today-btn" onClick={() => setViewDate(new Date())}>Today</button>
+                            </div>
+                            <div className="cal-title-display">
+                                {viewDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                            </div>
+                            <div className="cal-view-modes">
+                                <button className="mode-tab active">Month</button>
+                                <button className="mode-tab">Week</button>
+                                <button className="mode-tab">Day</button>
+                            </div>
+                        </div>
 
-                {/* Right Side Panel */}
-                <aside className="discussions-panel">
-                    <div className="panel-header">Discussions (0)</div>
-                    <div className="panel-empty-state">
-                        <div className="empty-discussion-icon">🗯️</div>
-                        <h3>No new conversations</h3>
-                        <p>When people mention you, the thread will appear here.</p>
+                        <div className="calendar-modern-grid">
+                            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+                                <div key={d} className="cal-day-name">{d}</div>
+                            ))}
+                            {getCalendarDays().map((d, index) => (
+                                <div
+                                    key={index}
+                                    className={`cal-cell-item ${!d.currentMonth ? 'is-overflow' : ''} ${isToday(d.date) ? 'is-today' : ''}`}
+                                >
+                                    <span className="cal-day-num">{d.day}</span>
+                                    <div className="cal-cell-events">
+                                        {getProjectsForDate(d.date).map(p => (
+                                            <div key={p._id} className="cal-event-item" title={p.name}>
+                                                {p.name}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                    <div className="sign-out-container">
-                        <button onClick={handleLogout} className="logout-btn-minimal">Sign Out</button>
-                    </div>
-                </aside>
+                )}
             </div>
-        </div>
+        </GlobalLayout>
     );
 };
 

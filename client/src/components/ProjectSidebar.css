@@ -1,0 +1,62 @@
+.project-sidebar {
+    width: 220px;
+    height: calc(100vh - 64px); /* Header height subtracted */
+    background: #f9fafb;
+    border-right: 1px solid #e2e8f0;
+    padding: 20px 0;
+    flex-shrink: 0;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 12px;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #475569;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.sidebar-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.sidebar-item.active {
+    background: #ecfdf5;
+    color: #166534;
+    font-weight: 600;
+}
+
+.item-icon {
+    font-size: 1.1rem;
+    width: 24px;
+    display: flex;
+    justify-content: center;
+}
+
+.item-label {
+    flex: 1;
+}
+
+/* Specific highlight for active item in project view style */
+.sidebar-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 4px;
+    height: 24px;
+    background: #76bc21;
+    border-radius: 0 4px 4px 0;
+    display: none; /* Optional: adjust if wanted */
+}

@@ -1,88 +1,95 @@
 .nav-menu-overlay {
-    position: absolute;
-    top: 60px;
-    left: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.05);
     z-index: 1000;
 }
 
 .nav-menu-container {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    position: absolute;
+    bottom: 80px;
+    left: 20px;
     width: 320px;
-    padding: 20px;
-    border: 1px solid #e9ecef;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    border: 1px solid #e2e8f0;
+    padding: 24px;
+    animation: menuSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes menuSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .nav-menu-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-bottom: 20px;
+    gap: 20px;
+    margin-bottom: 24px;
 }
 
 .nav-menu-item {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 8px;
     cursor: pointer;
     transition: transform 0.2s;
-    padding: 10px;
-    border-radius: 8px;
 }
 
 .nav-menu-item:hover {
-    background: #f8f9fa;
     transform: translateY(-2px);
 }
 
 .icon-wrapper {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 8px;
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.menu-badge {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    color: white;
-    font-size: 0.7rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    border: 2px solid white;
-}
+/* Specific icon gradients to match image */
+.icon-wrapper.my-work { background: linear-gradient(135deg, #eef7e0 0%, #dcfce7 100%); color: #166534; border: 1px solid #76bc21; }
+.icon-wrapper.projects { background: #eff6ff; color: #1d4ed8; }
+.icon-wrapper.library { background: #f5f3ff; color: #6d28d9; }
+.icon-wrapper.esignature { background: #fef2f2; color: #b91c1c; }
+.icon-wrapper.templates { background: #f0fdf4; color: #15803d; }
+.icon-wrapper.reports { background: #f0f9ff; color: #0369a1; }
 
 .menu-label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #495057;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
     text-align: center;
 }
 
 .nav-menu-footer {
-    border-top: 1px solid #eee;
-    padding-top: 15px;
-    font-size: 0.7rem;
-    color: #adb5bd;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 16px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 5px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: #94a3b8;
 }
 
 .brand-text {
+    font-weight: 800;
     color: #76bc21;
-    font-weight: 700;
+}
+
+.brand-logo-small {
+    width: 16px;
+    height: 16px;
 }

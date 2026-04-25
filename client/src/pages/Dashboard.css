@@ -22,26 +22,34 @@
 }
 
 .sidebar-logo {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 2rem;
-    padding-left: 0.5rem;
-    letter-spacing: -0.2px;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 16px;
     cursor: pointer;
+    margin-bottom: 32px;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background 0.2s;
 }
 
-.launcher-icon {
-    font-size: 1.4rem;
+.sidebar-logo:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.launcher-trigger {
     color: #94a3b8;
-    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.sidebar-logo:hover .launcher-icon {
+.sidebar-logo:hover .launcher-trigger {
     color: #fff;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
 }
 
 .sidebar-nav {

@@ -13,97 +13,109 @@
 
 .vsm-content {
     background: white;
-    width: 700px;
+    width: 680px;
     padding: 2.5rem;
-    border-radius: 8px;
+    border-radius: 6px;
     position: relative;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    text-align: center;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
 }
 
 .vsm-close {
     position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
+    top: 1rem;
+    right: 1.25rem;
     background: none;
     border: none;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: #64748b;
     cursor: pointer;
 }
 
+.vsm-header {
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 1.25rem;
+    margin-bottom: 2rem;
+}
+
 .vsm-title {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 600;
-    color: #1e293b;
-    margin-bottom: 2.5rem;
-    padding-right: 2rem;
+    color: #334155;
     text-align: left;
 }
 
 .vsm-options {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
 }
 
-.vsm-option {
+.vsm-option-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    padding: 0.5rem;
 }
 
-.vsm-option:hover {
-    transform: translateY(-5px);
+.vsm-option-card:hover {
+    transform: translateY(-4px);
+}
+
+.vsm-option-card.highlight {
+    border-color: #76bc21;
 }
 
 .vsm-option-icon {
     width: 100%;
-    height: 150px;
-    background: #fdfdfd;
+    height: 140px;
+    background: white;
     border: 1px solid #f1f5f9;
-    border-radius: 8px;
+    border-radius: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
 }
 
-.vsm-option-btn {
+.vsm-option-label {
     width: 100%;
-    padding: 0.6rem;
+    padding: 0.75rem;
     background: #e2e8f0;
-    border: none;
     border-radius: 4px;
+    font-size: 0.9rem;
     font-weight: 600;
     color: #475569;
-    cursor: pointer;
-    transition: background 0.2s;
+    text-align: center;
 }
 
-.vsm-option:hover .vsm-option-btn {
+.vsm-option-card.highlight .vsm-option-label {
+    background: #76bc21;
+    color: white;
+}
+
+.vsm-option-card:hover:not(.highlight) .vsm-option-label {
     background: #cbd5e1;
 }
 
 .vsm-footer {
     display: flex;
     justify-content: flex-start;
-    padding-top: 1rem;
+    padding-top: 1.5rem;
 }
 
 .vsm-remember {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    font-size: 0.9rem;
-    color: #64748b;
+    gap: 0.75rem;
     cursor: pointer;
 }
 
-/* Switch styling */
 .vsm-remember input {
     display: none;
 }
@@ -111,23 +123,23 @@
 .slider {
     position: relative;
     display: inline-block;
-    width: 40px;
-    height: 20px;
+    width: 36px;
+    height: 18px;
     background-color: #cbd5e1;
     border-radius: 20px;
-    transition: .4s;
+    transition: .3s;
 }
 
 .slider:before {
     position: absolute;
     content: "";
-    height: 16px;
-    width: 16px;
+    height: 14px;
+    width: 14px;
     left: 2px;
     bottom: 2px;
     background-color: white;
     border-radius: 50%;
-    transition: .4s;
+    transition: .3s;
 }
 
 input:checked + .slider {
@@ -135,5 +147,11 @@ input:checked + .slider {
 }
 
 input:checked + .slider:before {
-    transform: translateX(20px);
+    transform: translateX(18px);
+}
+
+.remember-text {
+    font-size: 0.88rem;
+    color: #64748b;
+    font-weight: 500;
 }
